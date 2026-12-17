@@ -27,6 +27,10 @@ type Config struct {
 	LogLevel             string        `envconfig:"LOG_LEVEL" default:"debug"`
 	AccountGrpcURL       string        `envconfig:"ACCOUNT_GRPC_URL"`
 	MarketGrpcURL        string        `envconfig:"MARKET_GRPC_URL"`
+	// Pulse integration (optional; empty disables the feature).
+	PulseServiceToken  string `envconfig:"PULSE_SERVICE_TOKEN"`
+	PulseInternalToken string `envconfig:"PULSE_INTERNAL_TOKEN"`
+	PulseURL           string `envconfig:"PULSE_URL"`
 }
 
 func LoadConfig() *Config {
@@ -49,6 +53,12 @@ func (c *Config) Validate() {
 		}
 		if c.BasicAuthPass == "secret123" {
 			log.Fatal("BASIC_AUTH_PASS must be changed from the default in production")
+		}
+		if c.PulseURL != "" && (c.PulseInternalToken == "" || strings.HasPrefix(c.PulseInternalToken, "dev-")) {
+			log.Fatal("PULSE_INTERNAL_TOKEN must be set to a strong value in production")
+		}
+		if strings.HasPrefix(c.PulseServiceToken, "dev-") {
+			log.Fatal("PULSE_SERVICE_TOKEN must be changed from the default in production")
 		}
 	}
 }

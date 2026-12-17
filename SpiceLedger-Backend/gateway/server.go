@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/Asif-Faizal/SpiceLedger-Backend/control"
 	"github.com/Asif-Faizal/SpiceLedger-Backend/gateway/graphql"
 	"github.com/Asif-Faizal/SpiceLedger-Backend/gateway/rest"
 	"github.com/Asif-Faizal/SpiceLedger-Backend/util"
@@ -15,6 +16,7 @@ import (
 type Dependencies struct {
 	REST    *rest.Server
 	GraphQL *graphql.Server
+	Pulse   http.Handler // nil when PULSE_URL is not configured
 	closers []func() error
 }
 
@@ -51,11 +53,27 @@ func NewDependencies(cfg *util.Config, logger util.Logger) (*Dependencies, error
 		return nil, fmt.Errorf("graphql gateway: %w", err)
 	}
 
-	return &Dependencies{
+	deps := &Dependencies{
 		REST:    restServer,
 		GraphQL: gqlServer,
 		closers: []func() error{restServer.Close, gqlServer.Close},
-	}, nil
+	}
+
+	if cfg.PulseURL != "" {
+		verifier, err := control.NewControlClient(cfg.ResolveAccountGrpcURL())
+		if err != nil {
+			_ = deps.Close()
+			return nil, fmt.Errorf("pulse verifier: %w", err)
+		}
+		deps.closers = append(deps.closers, func() error { verifier.Close(); return nil })
+		proxy, err := NewPulseProxy(cfg.PulseURL, cfg.PulseInternalToken, cfg.JWTSecret, verifier, logger)
+		if err != nil {
+			_ = deps.Close()
+			return nil, fmt.Errorf("pulse proxy: %w", err)
+		}
+		deps.Pulse = proxy
+	}
+	return deps, nil
 }
 
 // NewHandler returns the unified edge HTTP handler for REST + GraphQL on one port.
@@ -66,6 +84,13 @@ func NewHandler(deps *Dependencies) http.Handler {
 	mux.Handle("/rest/", http.StripPrefix("/rest", restHandler))
 	mux.Handle("/graphql", graphql.NewHandler(deps.GraphQL))
 	mux.Handle("/playground", playground.Handler("SpiceLedger GraphQL", "/graphql"))
+	if deps.Pulse != nil {
+		mux.Handle(PulsePrefix+"/", deps.Pulse)
+	} else {
+		mux.HandleFunc(PulsePrefix+"/", func(w http.ResponseWriter, r *http.Request) {
+			util.WriteJSONResponse(w, http.StatusServiceUnavailable, false, "pulse is not configured", nil)
+		})
+	}
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -87,6 +112,7 @@ func NewHandler(deps *Dependencies) http.Handler {
 		if strings.HasPrefix(r.URL.Path, "/rest") ||
 			strings.HasPrefix(r.URL.Path, "/graphql") ||
 			r.URL.Path == "/playground" ||
+			strings.HasPrefix(r.URL.Path, PulsePrefix+"/") ||
 			r.URL.Path == "/health" ||
 			r.URL.Path == "/ready" {
 			mux.ServeHTTP(w, r)

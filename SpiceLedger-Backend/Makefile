@@ -1,4 +1,4 @@
-.PHONY: help setup setup-local setup-docker env-local env-docker db-init db-reset migrate-up migrate-status migrate-version migrate-down up up-db up-full down down-volumes logs ps build test lint clean install-docker build-control build-market build-gateway build-migrate build-db rebuild-control rebuild-market rebuild-gateway rebuild-migrate
+.PHONY: help setup setup-local setup-docker env-local env-docker db-init db-reset migrate-up migrate-status migrate-version migrate-down up up-db up-full down down-volumes logs ps build test lint clean install-docker build-control build-market build-gateway build-pulse build-pulse-desk rebuild-pulse run-pulse test-pulse build-migrate build-db rebuild-control rebuild-market rebuild-gateway rebuild-migrate
 
 COMPOSE := docker compose --profile full
 COMPOSE_INFRA := docker compose --profile infra
@@ -59,7 +59,7 @@ up-full: ## Start full stack (uses existing images; no registry pull)
 	$(COMPOSE) up db -d
 	@sleep 3
 	$(COMPOSE) run --rm migrate up
-	$(COMPOSE) up -d control market gateway
+	$(COMPOSE) up -d control market gateway pulse pulse-desk
 
 up-full-build: ## Rebuild all images then start (use when code changed)
 	$(DOCKER_BUILD)
@@ -78,6 +78,15 @@ build-market: ## Build market gRPC image only
 
 build-gateway: ## Build gateway image only (REST + GraphQL)
 	$(DOCKER_BUILD) gateway
+
+build-pulse: ## Build Pulse image only
+	$(DOCKER_BUILD) pulse
+
+build-pulse-desk: ## Build Pulse Desk web image only
+	$(DOCKER_BUILD) pulse-desk
+
+rebuild-pulse: build-pulse ## Build and restart Pulse
+	$(COMPOSE) up -d pulse
 
 build-migrate: ## Build migrate job image only
 	$(DOCKER_BUILD_INFRA) migrate
@@ -117,7 +126,7 @@ lint: ## Verify module builds
 
 clean: ## Remove build artifacts
 	go clean -cache
-	rm -f control-server market-server gateway-server migrate
+	rm -f control-server market-server gateway-server pulse-server migrate
 
 install-docker: ## Install Docker Desktop (macOS)
 	@command -v docker >/dev/null 2>&1 && echo "Docker CLI already available" || (brew install --cask docker && echo "Open Docker Desktop from Applications, then re-run make up-full")
@@ -130,3 +139,9 @@ run-market: ## Run market gRPC service locally
 
 run-gateway: ## Run unified API gateway locally (REST + GraphQL on :8080)
 	go run ./gateway/cmd/gateway/main.go
+
+run-pulse: ## Run Pulse market intelligence service locally (:50053)
+	go run ./pulse/cmd/pulse
+
+test-pulse: ## Run Pulse, Control price-upsert and Gateway proxy tests (MySQL on localhost for integration tests)
+	go test ./pulse/... ./control/... ./gateway/...

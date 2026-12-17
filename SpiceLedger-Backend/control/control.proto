@@ -270,6 +270,32 @@ message GetProductsWithGradesAndPricesResponse {
   repeated ProductWithGrades products = 1;
 }
 
+// Automated price publishing (Pulse). Prices are exact decimal strings.
+message DailyPriceUpsert {
+    string product_id = 1;
+    string grade_id = 2;
+    string date = 3;   // YYYY-MM-DD
+    string price = 4;  // decimal string, e.g. "2547.28"
+    string source = 5; // attribution, e.g. "pulse:spicesinfo"
+}
+
+message UpsertDailyPricesRequest {
+    repeated DailyPriceUpsert prices = 1;
+}
+
+message DailyPriceUpsertResult {
+    string product_id = 1;
+    string grade_id = 2;
+    string date = 3;
+    string price = 4;   // stored value after Control rounding
+    string status = 5;  // inserted | updated | unchanged | rejected
+    string error = 6;
+}
+
+message UpsertDailyPricesResponse {
+    repeated DailyPriceUpsertResult results = 1;
+}
+
 message GetAccountInfoRequest {}
 
 message GetMerchantInfoRequest {}
@@ -304,4 +330,7 @@ service ControlService {
   rpc GetTodaysByProductId(GetTodaysByProductIdRequest) returns (GetTodaysByProductIdResponse);
   rpc GetProductsWithGradesAndPrices(GetProductsWithGradesAndPricesRequest) returns (GetProductsWithGradesAndPricesResponse);
   rpc GetSystemMetrics(GetSystemMetricsRequest) returns (GetSystemMetricsResponse);
+
+  // Validated, idempotent bulk UPSERT of existing product/grade daily prices (admin or internal service only).
+  rpc UpsertDailyPrices(UpsertDailyPricesRequest) returns (UpsertDailyPricesResponse);
 }

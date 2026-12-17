@@ -125,11 +125,60 @@ services:
       ACCOUNT_GRPC_URL: control:50051
       MARKET_GRPC_URL: market:50052
       PROXY_PORT: 8080
+      PULSE_URL: http://pulse:50053
     ports:
       - "${PROXY_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       <<: *health-interval
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Pulse: market intelligence. No published port: reachable only by the Gateway on the compose network.
+  pulse:
+    profiles: ["full"]
+    build:
+      <<: *build-default
+      context: .
+      dockerfile: pulse/app.dockerfile
+    image: spice-ledger-pulse
+    container_name: spice-ledger-pulse
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      control:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DB_HOST: db
+      DB_PORT: 3306
+      ACCOUNT_GRPC_URL: control:50051
+      PULSE_PORT: 50053
+    volumes:
+      - ./pulse/feeds:/app/feeds:ro
+    expose:
+      - "50053"
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Pulse Desk: read-only web back office (static build + reverse proxy to the Gateway).
+  pulse-desk:
+    profiles: ["full"]
+    build:
+      <<: *build-default
+      context: ../SpiceLedger-Portal
+      dockerfile: Dockerfile
+    image: spice-ledger-pulse-desk
+    container_name: spice-ledger-pulse-desk
+    depends_on:
+      gateway:
+        condition: service_started
+    ports:
+      - "${PULSE_DESK_PORT:-8081}:80"
     logging: *default-logging
     restart: unless-stopped
 
