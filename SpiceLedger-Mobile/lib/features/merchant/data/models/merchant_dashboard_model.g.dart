@@ -9,31 +9,51 @@ part of 'merchant_dashboard_model.dart';
 _MerchantDashboardSummaryModel _$MerchantDashboardSummaryModelFromJson(
   Map<String, dynamic> json,
 ) => _MerchantDashboardSummaryModel(
-  portfolioValue: (json['portfolioValue'] as num).toDouble(),
-  totalCost: (json['totalCost'] as num).toDouble(),
-  totalRealizedPnL: (json['totalRealizedPnL'] as num).toDouble(),
-  totalUnrealizedPnL: (json['totalUnrealizedPnL'] as num).toDouble(),
-  netPnL: (json['netPnL'] as num).toDouble(),
+  portfolioValue: const DecimalConverter().fromJson(
+    json['portfolioValue'] as Object,
+  ),
+  totalCost: const DecimalConverter().fromJson(json['totalCost'] as Object),
+  totalRealizedPnL: const DecimalConverter().fromJson(
+    json['totalRealizedPnL'] as Object,
+  ),
+  totalUnrealizedPnL: const DecimalConverter().fromJson(
+    json['totalUnrealizedPnL'] as Object,
+  ),
+  netPnL: const DecimalConverter().fromJson(json['netPnL'] as Object),
   openPositions: (json['openPositions'] as num).toInt(),
-  totalQuantityKg: (json['totalQuantityKg'] as num).toDouble(),
+  totalQuantityKg: const DecimalConverter().fromJson(
+    json['totalQuantityKg'] as Object,
+  ),
   tradesInPeriod: (json['tradesInPeriod'] as num).toInt(),
-  buyVolumeInPeriod: (json['buyVolumeInPeriod'] as num).toDouble(),
-  sellVolumeInPeriod: (json['sellVolumeInPeriod'] as num).toDouble(),
+  buyVolumeInPeriod: const DecimalConverter().fromJson(
+    json['buyVolumeInPeriod'] as Object,
+  ),
+  sellVolumeInPeriod: const DecimalConverter().fromJson(
+    json['sellVolumeInPeriod'] as Object,
+  ),
 );
 
 Map<String, dynamic> _$MerchantDashboardSummaryModelToJson(
   _MerchantDashboardSummaryModel instance,
 ) => <String, dynamic>{
-  'portfolioValue': instance.portfolioValue,
-  'totalCost': instance.totalCost,
-  'totalRealizedPnL': instance.totalRealizedPnL,
-  'totalUnrealizedPnL': instance.totalUnrealizedPnL,
-  'netPnL': instance.netPnL,
+  'portfolioValue': const DecimalConverter().toJson(instance.portfolioValue),
+  'totalCost': const DecimalConverter().toJson(instance.totalCost),
+  'totalRealizedPnL': const DecimalConverter().toJson(
+    instance.totalRealizedPnL,
+  ),
+  'totalUnrealizedPnL': const DecimalConverter().toJson(
+    instance.totalUnrealizedPnL,
+  ),
+  'netPnL': const DecimalConverter().toJson(instance.netPnL),
   'openPositions': instance.openPositions,
-  'totalQuantityKg': instance.totalQuantityKg,
+  'totalQuantityKg': const DecimalConverter().toJson(instance.totalQuantityKg),
   'tradesInPeriod': instance.tradesInPeriod,
-  'buyVolumeInPeriod': instance.buyVolumeInPeriod,
-  'sellVolumeInPeriod': instance.sellVolumeInPeriod,
+  'buyVolumeInPeriod': const DecimalConverter().toJson(
+    instance.buyVolumeInPeriod,
+  ),
+  'sellVolumeInPeriod': const DecimalConverter().toJson(
+    instance.sellVolumeInPeriod,
+  ),
 };
 
 _MerchantHoldingModel _$MerchantHoldingModelFromJson(
@@ -42,15 +62,21 @@ _MerchantHoldingModel _$MerchantHoldingModelFromJson(
   spiceGradeId: json['spiceGradeId'] as String,
   productName: json['productName'] as String,
   gradeName: json['gradeName'] as String,
-  quantity: (json['quantity'] as num).toDouble(),
-  avgCost: (json['avgCost'] as num).toDouble(),
-  todayPrice: (json['todayPrice'] as num).toDouble(),
-  marketValue: (json['marketValue'] as num).toDouble(),
-  costBasis: (json['costBasis'] as num).toDouble(),
-  unrealizedPnL: (json['unrealizedPnL'] as num).toDouble(),
-  unrealizedPnLPercent: (json['unrealizedPnLPercent'] as num).toDouble(),
-  realizedPnL: (json['realizedPnL'] as num).toDouble(),
-  weightPercent: (json['weightPercent'] as num).toInt(),
+  quantity: const DecimalConverter().fromJson(json['quantity'] as Object),
+  avgCost: const DecimalConverter().fromJson(json['avgCost'] as Object),
+  todayPrice: const DecimalConverter().fromJson(json['todayPrice'] as Object),
+  marketValue: const DecimalConverter().fromJson(json['marketValue'] as Object),
+  costBasis: const DecimalConverter().fromJson(json['costBasis'] as Object),
+  unrealizedPnL: const DecimalConverter().fromJson(
+    json['unrealizedPnL'] as Object,
+  ),
+  unrealizedPnLPercent: const DecimalConverter().fromJson(
+    json['unrealizedPnLPercent'] as Object,
+  ),
+  realizedPnL: const DecimalConverter().fromJson(json['realizedPnL'] as Object),
+  weightPercent: const DecimalConverter().fromJson(
+    json['weightPercent'] as Object,
+  ),
 );
 
 Map<String, dynamic> _$MerchantHoldingModelToJson(
@@ -59,53 +85,65 @@ Map<String, dynamic> _$MerchantHoldingModelToJson(
   'spiceGradeId': instance.spiceGradeId,
   'productName': instance.productName,
   'gradeName': instance.gradeName,
-  'quantity': instance.quantity,
-  'avgCost': instance.avgCost,
-  'todayPrice': instance.todayPrice,
-  'marketValue': instance.marketValue,
-  'costBasis': instance.costBasis,
-  'unrealizedPnL': instance.unrealizedPnL,
-  'unrealizedPnLPercent': instance.unrealizedPnLPercent,
-  'realizedPnL': instance.realizedPnL,
-  'weightPercent': instance.weightPercent,
+  'quantity': const DecimalConverter().toJson(instance.quantity),
+  'avgCost': const DecimalConverter().toJson(instance.avgCost),
+  'todayPrice': const DecimalConverter().toJson(instance.todayPrice),
+  'marketValue': const DecimalConverter().toJson(instance.marketValue),
+  'costBasis': const DecimalConverter().toJson(instance.costBasis),
+  'unrealizedPnL': const DecimalConverter().toJson(instance.unrealizedPnL),
+  'unrealizedPnLPercent': const DecimalConverter().toJson(
+    instance.unrealizedPnLPercent,
+  ),
+  'realizedPnL': const DecimalConverter().toJson(instance.realizedPnL),
+  'weightPercent': const DecimalConverter().toJson(instance.weightPercent),
 };
 
 _PortfolioMixItemModel _$PortfolioMixItemModelFromJson(
   Map<String, dynamic> json,
 ) => _PortfolioMixItemModel(
   label: json['label'] as String,
-  value: (json['value'] as num).toDouble(),
-  quantity: (json['quantity'] as num).toDouble(),
+  value: const DecimalConverter().fromJson(json['value'] as Object),
+  quantity: const DecimalConverter().fromJson(json['quantity'] as Object),
 );
 
 Map<String, dynamic> _$PortfolioMixItemModelToJson(
   _PortfolioMixItemModel instance,
 ) => <String, dynamic>{
   'label': instance.label,
-  'value': instance.value,
-  'quantity': instance.quantity,
+  'value': const DecimalConverter().toJson(instance.value),
+  'quantity': const DecimalConverter().toJson(instance.quantity),
 };
 
 _PnlTrendPointModel _$PnlTrendPointModelFromJson(Map<String, dynamic> json) =>
     _PnlTrendPointModel(
       date: json['date'] as String,
-      dailyRealizedPnL: (json['dailyRealizedPnL'] as num).toDouble(),
-      cumulativeRealizedPnL: (json['cumulativeRealizedPnL'] as num).toDouble(),
+      dailyRealizedPnL: const DecimalConverter().fromJson(
+        json['dailyRealizedPnL'] as Object,
+      ),
+      cumulativeRealizedPnL: const DecimalConverter().fromJson(
+        json['cumulativeRealizedPnL'] as Object,
+      ),
     );
 
 Map<String, dynamic> _$PnlTrendPointModelToJson(_PnlTrendPointModel instance) =>
     <String, dynamic>{
       'date': instance.date,
-      'dailyRealizedPnL': instance.dailyRealizedPnL,
-      'cumulativeRealizedPnL': instance.cumulativeRealizedPnL,
+      'dailyRealizedPnL': const DecimalConverter().toJson(
+        instance.dailyRealizedPnL,
+      ),
+      'cumulativeRealizedPnL': const DecimalConverter().toJson(
+        instance.cumulativeRealizedPnL,
+      ),
     };
 
 _ActivityTrendPointModel _$ActivityTrendPointModelFromJson(
   Map<String, dynamic> json,
 ) => _ActivityTrendPointModel(
   date: json['date'] as String,
-  buyQuantity: (json['buyQuantity'] as num).toDouble(),
-  sellQuantity: (json['sellQuantity'] as num).toDouble(),
+  buyQuantity: const DecimalConverter().fromJson(json['buyQuantity'] as Object),
+  sellQuantity: const DecimalConverter().fromJson(
+    json['sellQuantity'] as Object,
+  ),
   buyCount: (json['buyCount'] as num).toInt(),
   sellCount: (json['sellCount'] as num).toInt(),
 );
@@ -114,8 +152,8 @@ Map<String, dynamic> _$ActivityTrendPointModelToJson(
   _ActivityTrendPointModel instance,
 ) => <String, dynamic>{
   'date': instance.date,
-  'buyQuantity': instance.buyQuantity,
-  'sellQuantity': instance.sellQuantity,
+  'buyQuantity': const DecimalConverter().toJson(instance.buyQuantity),
+  'sellQuantity': const DecimalConverter().toJson(instance.sellQuantity),
   'buyCount': instance.buyCount,
   'sellCount': instance.sellCount,
 };
@@ -127,8 +165,8 @@ _MerchantTransactionModel _$MerchantTransactionModelFromJson(
   userId: json['userId'] as String,
   spiceGradeId: json['spiceGradeId'] as String,
   type: json['type'] as String,
-  quantity: (json['quantity'] as num).toDouble(),
-  price: (json['price'] as num).toDouble(),
+  quantity: const DecimalConverter().fromJson(json['quantity'] as Object),
+  price: const DecimalConverter().fromJson(json['price'] as Object),
   tradeDate: json['tradeDate'] as String,
   createdAt: json['createdAt'] as String,
 );
@@ -140,8 +178,8 @@ Map<String, dynamic> _$MerchantTransactionModelToJson(
   'userId': instance.userId,
   'spiceGradeId': instance.spiceGradeId,
   'type': instance.type,
-  'quantity': instance.quantity,
-  'price': instance.price,
+  'quantity': const DecimalConverter().toJson(instance.quantity),
+  'price': const DecimalConverter().toJson(instance.price),
   'tradeDate': instance.tradeDate,
   'createdAt': instance.createdAt,
 };
@@ -171,9 +209,15 @@ _MerchantMoverModel _$MerchantMoverModelFromJson(Map<String, dynamic> json) =>
       spiceGradeId: json['spiceGradeId'] as String,
       productName: json['productName'] as String,
       gradeName: json['gradeName'] as String,
-      todayPrice: (json['todayPrice'] as num).toDouble(),
-      previousPrice: (json['previousPrice'] as num).toDouble(),
-      changePercent: (json['changePercent'] as num).toDouble(),
+      todayPrice: const DecimalConverter().fromJson(
+        json['todayPrice'] as Object,
+      ),
+      previousPrice: const DecimalConverter().fromJson(
+        json['previousPrice'] as Object,
+      ),
+      changePercent: const DecimalConverter().fromJson(
+        json['changePercent'] as Object,
+      ),
       direction: json['direction'] as String,
     );
 
@@ -182,9 +226,9 @@ Map<String, dynamic> _$MerchantMoverModelToJson(_MerchantMoverModel instance) =>
       'spiceGradeId': instance.spiceGradeId,
       'productName': instance.productName,
       'gradeName': instance.gradeName,
-      'todayPrice': instance.todayPrice,
-      'previousPrice': instance.previousPrice,
-      'changePercent': instance.changePercent,
+      'todayPrice': const DecimalConverter().toJson(instance.todayPrice),
+      'previousPrice': const DecimalConverter().toJson(instance.previousPrice),
+      'changePercent': const DecimalConverter().toJson(instance.changePercent),
       'direction': instance.direction,
     };
 

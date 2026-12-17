@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../../core/json/decimal_converter.dart';
 import '../../domain/entities/merchant_dashboard_entity.dart';
 
 part 'merchant_dashboard_model.freezed.dart';
@@ -7,16 +8,16 @@ part 'merchant_dashboard_model.g.dart';
 @freezed
 abstract class MerchantDashboardSummaryModel with _$MerchantDashboardSummaryModel {
   const factory MerchantDashboardSummaryModel({
-    required double portfolioValue,
-    required double totalCost,
-    required double totalRealizedPnL,
-    required double totalUnrealizedPnL,
-    required double netPnL,
+    @DecimalConverter() required double portfolioValue,
+    @DecimalConverter() required double totalCost,
+    @DecimalConverter() required double totalRealizedPnL,
+    @DecimalConverter() required double totalUnrealizedPnL,
+    @DecimalConverter() required double netPnL,
     required int openPositions,
-    required double totalQuantityKg,
+    @DecimalConverter() required double totalQuantityKg,
     required int tradesInPeriod,
-    required double buyVolumeInPeriod,
-    required double sellVolumeInPeriod,
+    @DecimalConverter() required double buyVolumeInPeriod,
+    @DecimalConverter() required double sellVolumeInPeriod,
   }) = _MerchantDashboardSummaryModel;
 
   factory MerchantDashboardSummaryModel.fromJson(Map<String, dynamic> json) =>
@@ -44,15 +45,15 @@ abstract class MerchantHoldingModel with _$MerchantHoldingModel {
     @JsonKey(name: 'spiceGradeId') required String spiceGradeId,
     required String productName,
     required String gradeName,
-    required double quantity,
-    required double avgCost,
-    required double todayPrice,
-    required double marketValue,
-    required double costBasis,
-    required double unrealizedPnL,
-    required double unrealizedPnLPercent,
-    required double realizedPnL,
-    required int weightPercent,
+    @DecimalConverter() required double quantity,
+    @DecimalConverter() required double avgCost,
+    @DecimalConverter() required double todayPrice,
+    @DecimalConverter() required double marketValue,
+    @DecimalConverter() required double costBasis,
+    @DecimalConverter() required double unrealizedPnL,
+    @DecimalConverter() required double unrealizedPnLPercent,
+    @DecimalConverter() required double realizedPnL,
+    @DecimalConverter() required double weightPercent,
   }) = _MerchantHoldingModel;
 
   factory MerchantHoldingModel.fromJson(Map<String, dynamic> json) =>
@@ -80,8 +81,8 @@ extension MerchantHoldingModelX on MerchantHoldingModel {
 abstract class PortfolioMixItemModel with _$PortfolioMixItemModel {
   const factory PortfolioMixItemModel({
     required String label,
-    required double value,
-    required double quantity,
+    @DecimalConverter() required double value,
+    @DecimalConverter() required double quantity,
   }) = _PortfolioMixItemModel;
 
   factory PortfolioMixItemModel.fromJson(Map<String, dynamic> json) =>
@@ -100,8 +101,8 @@ extension PortfolioMixItemModelX on PortfolioMixItemModel {
 abstract class PnlTrendPointModel with _$PnlTrendPointModel {
   const factory PnlTrendPointModel({
     required String date,
-    required double dailyRealizedPnL,
-    required double cumulativeRealizedPnL,
+    @DecimalConverter() required double dailyRealizedPnL,
+    @DecimalConverter() required double cumulativeRealizedPnL,
   }) = _PnlTrendPointModel;
 
   factory PnlTrendPointModel.fromJson(Map<String, dynamic> json) =>
@@ -120,8 +121,8 @@ extension PnlTrendPointModelX on PnlTrendPointModel {
 abstract class ActivityTrendPointModel with _$ActivityTrendPointModel {
   const factory ActivityTrendPointModel({
     required String date,
-    required double buyQuantity,
-    required double sellQuantity,
+    @DecimalConverter() required double buyQuantity,
+    @DecimalConverter() required double sellQuantity,
     required int buyCount,
     required int sellCount,
   }) = _ActivityTrendPointModel;
@@ -147,8 +148,8 @@ abstract class MerchantTransactionModel with _$MerchantTransactionModel {
     @JsonKey(name: 'userId') required String userId,
     @JsonKey(name: 'spiceGradeId') required String spiceGradeId,
     required String type,
-    required double quantity,
-    required double price,
+    @DecimalConverter() required double quantity,
+    @DecimalConverter() required double price,
     @JsonKey(name: 'tradeDate') required String tradeDate,
     @JsonKey(name: 'createdAt') required String createdAt,
   }) = _MerchantTransactionModel;
@@ -200,9 +201,9 @@ abstract class MerchantMoverModel with _$MerchantMoverModel {
     @JsonKey(name: 'spiceGradeId') required String spiceGradeId,
     required String productName,
     required String gradeName,
-    required double todayPrice,
-    required double previousPrice,
-    required double changePercent,
+    @DecimalConverter() required double todayPrice,
+    @DecimalConverter() required double previousPrice,
+    @DecimalConverter() required double changePercent,
     required String direction,
   }) = _MerchantMoverModel;
 

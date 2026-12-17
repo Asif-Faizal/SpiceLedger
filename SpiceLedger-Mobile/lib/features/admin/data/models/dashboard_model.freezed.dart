@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TransactionModel {
 
- String get id;@JsonKey(name: 'userId') String get userId;@JsonKey(name: 'spiceGradeId') String get spiceGradeId; String get type; double get quantity; double get price;@JsonKey(name: 'tradeDate') String get tradeDate;@JsonKey(name: 'createdAt') String get createdAt;
+ String get id;@JsonKey(name: 'userId') String get userId;@JsonKey(name: 'spiceGradeId') String get spiceGradeId; String get type;@DecimalConverter() double get quantity;@DecimalConverter() double get price;@JsonKey(name: 'tradeDate') String get tradeDate;@JsonKey(name: 'createdAt') String get createdAt;
 /// Create a copy of TransactionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $TransactionModelCopyWith<$Res>  {
   factory $TransactionModelCopyWith(TransactionModel value, $Res Function(TransactionModel) _then) = _$TransactionModelCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, String type, double quantity, double price,@JsonKey(name: 'tradeDate') String tradeDate,@JsonKey(name: 'createdAt') String createdAt
+ String id,@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, String type,@DecimalConverter() double quantity,@DecimalConverter() double price,@JsonKey(name: 'tradeDate') String tradeDate,@JsonKey(name: 'createdAt') String createdAt
 });
 
 
@@ -160,7 +160,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type,  double quantity,  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type, @DecimalConverter()  double quantity, @DecimalConverter()  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionModel() when $default != null:
 return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quantity,_that.price,_that.tradeDate,_that.createdAt);case _:
@@ -181,7 +181,7 @@ return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quanti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type,  double quantity,  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type, @DecimalConverter()  double quantity, @DecimalConverter()  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionModel():
 return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quantity,_that.price,_that.tradeDate,_that.createdAt);case _:
@@ -201,7 +201,7 @@ return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quanti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type,  double quantity,  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  String type, @DecimalConverter()  double quantity, @DecimalConverter()  double price, @JsonKey(name: 'tradeDate')  String tradeDate, @JsonKey(name: 'createdAt')  String createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionModel() when $default != null:
 return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quantity,_that.price,_that.tradeDate,_that.createdAt);case _:
@@ -216,15 +216,15 @@ return $default(_that.id,_that.userId,_that.spiceGradeId,_that.type,_that.quanti
 @JsonSerializable()
 
 class _TransactionModel implements TransactionModel {
-  const _TransactionModel({required this.id, @JsonKey(name: 'userId') required this.userId, @JsonKey(name: 'spiceGradeId') required this.spiceGradeId, required this.type, required this.quantity, required this.price, @JsonKey(name: 'tradeDate') required this.tradeDate, @JsonKey(name: 'createdAt') required this.createdAt});
+  const _TransactionModel({required this.id, @JsonKey(name: 'userId') required this.userId, @JsonKey(name: 'spiceGradeId') required this.spiceGradeId, required this.type, @DecimalConverter() required this.quantity, @DecimalConverter() required this.price, @JsonKey(name: 'tradeDate') required this.tradeDate, @JsonKey(name: 'createdAt') required this.createdAt});
   factory _TransactionModel.fromJson(Map<String, dynamic> json) => _$TransactionModelFromJson(json);
 
 @override final  String id;
 @override@JsonKey(name: 'userId') final  String userId;
 @override@JsonKey(name: 'spiceGradeId') final  String spiceGradeId;
 @override final  String type;
-@override final  double quantity;
-@override final  double price;
+@override@DecimalConverter() final  double quantity;
+@override@DecimalConverter() final  double price;
 @override@JsonKey(name: 'tradeDate') final  String tradeDate;
 @override@JsonKey(name: 'createdAt') final  String createdAt;
 
@@ -261,7 +261,7 @@ abstract mixin class _$TransactionModelCopyWith<$Res> implements $TransactionMod
   factory _$TransactionModelCopyWith(_TransactionModel value, $Res Function(_TransactionModel) _then) = __$TransactionModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, String type, double quantity, double price,@JsonKey(name: 'tradeDate') String tradeDate,@JsonKey(name: 'createdAt') String createdAt
+ String id,@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, String type,@DecimalConverter() double quantity,@DecimalConverter() double price,@JsonKey(name: 'tradeDate') String tradeDate,@JsonKey(name: 'createdAt') String createdAt
 });
 
 
@@ -299,7 +299,7 @@ as String,
 /// @nodoc
 mixin _$TopProductModel {
 
- String get name; double get volume;
+ String get name;@DecimalConverter() double get volume;
 /// Create a copy of TopProductModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -332,7 +332,7 @@ abstract mixin class $TopProductModelCopyWith<$Res>  {
   factory $TopProductModelCopyWith(TopProductModel value, $Res Function(TopProductModel) _then) = _$TopProductModelCopyWithImpl;
 @useResult
 $Res call({
- String name, double volume
+ String name,@DecimalConverter() double volume
 });
 
 
@@ -438,7 +438,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  double volume)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name, @DecimalConverter()  double volume)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TopProductModel() when $default != null:
 return $default(_that.name,_that.volume);case _:
@@ -459,7 +459,7 @@ return $default(_that.name,_that.volume);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  double volume)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name, @DecimalConverter()  double volume)  $default,) {final _that = this;
 switch (_that) {
 case _TopProductModel():
 return $default(_that.name,_that.volume);case _:
@@ -479,7 +479,7 @@ return $default(_that.name,_that.volume);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  double volume)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name, @DecimalConverter()  double volume)?  $default,) {final _that = this;
 switch (_that) {
 case _TopProductModel() when $default != null:
 return $default(_that.name,_that.volume);case _:
@@ -494,11 +494,11 @@ return $default(_that.name,_that.volume);case _:
 @JsonSerializable()
 
 class _TopProductModel implements TopProductModel {
-  const _TopProductModel({required this.name, required this.volume});
+  const _TopProductModel({required this.name, @DecimalConverter() required this.volume});
   factory _TopProductModel.fromJson(Map<String, dynamic> json) => _$TopProductModelFromJson(json);
 
 @override final  String name;
-@override final  double volume;
+@override@DecimalConverter() final  double volume;
 
 /// Create a copy of TopProductModel
 /// with the given fields replaced by the non-null parameter values.
@@ -533,7 +533,7 @@ abstract mixin class _$TopProductModelCopyWith<$Res> implements $TopProductModel
   factory _$TopProductModelCopyWith(_TopProductModel value, $Res Function(_TopProductModel) _then) = __$TopProductModelCopyWithImpl;
 @override @useResult
 $Res call({
- String name, double volume
+ String name,@DecimalConverter() double volume
 });
 
 
@@ -565,7 +565,7 @@ as double,
 /// @nodoc
 mixin _$AdminDashboardModel {
 
- int get totalUsers; int get totalProducts; int get totalTransactions; double get totalVolume; List<TopProductModel> get topProducts; List<TransactionModel> get recentTransactions;
+ int get totalUsers; int get totalProducts; int get totalTransactions;@DecimalConverter() double get totalVolume; List<TopProductModel> get topProducts; List<TransactionModel> get recentTransactions;
 /// Create a copy of AdminDashboardModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -598,7 +598,7 @@ abstract mixin class $AdminDashboardModelCopyWith<$Res>  {
   factory $AdminDashboardModelCopyWith(AdminDashboardModel value, $Res Function(AdminDashboardModel) _then) = _$AdminDashboardModelCopyWithImpl;
 @useResult
 $Res call({
- int totalUsers, int totalProducts, int totalTransactions, double totalVolume, List<TopProductModel> topProducts, List<TransactionModel> recentTransactions
+ int totalUsers, int totalProducts, int totalTransactions,@DecimalConverter() double totalVolume, List<TopProductModel> topProducts, List<TransactionModel> recentTransactions
 });
 
 
@@ -708,7 +708,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalUsers,  int totalProducts,  int totalTransactions,  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalUsers,  int totalProducts,  int totalTransactions, @DecimalConverter()  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminDashboardModel() when $default != null:
 return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_that.totalVolume,_that.topProducts,_that.recentTransactions);case _:
@@ -729,7 +729,7 @@ return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalUsers,  int totalProducts,  int totalTransactions,  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalUsers,  int totalProducts,  int totalTransactions, @DecimalConverter()  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)  $default,) {final _that = this;
 switch (_that) {
 case _AdminDashboardModel():
 return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_that.totalVolume,_that.topProducts,_that.recentTransactions);case _:
@@ -749,7 +749,7 @@ return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalUsers,  int totalProducts,  int totalTransactions,  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalUsers,  int totalProducts,  int totalTransactions, @DecimalConverter()  double totalVolume,  List<TopProductModel> topProducts,  List<TransactionModel> recentTransactions)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminDashboardModel() when $default != null:
 return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_that.totalVolume,_that.topProducts,_that.recentTransactions);case _:
@@ -764,13 +764,13 @@ return $default(_that.totalUsers,_that.totalProducts,_that.totalTransactions,_th
 @JsonSerializable()
 
 class _AdminDashboardModel implements AdminDashboardModel {
-  const _AdminDashboardModel({required this.totalUsers, required this.totalProducts, required this.totalTransactions, required this.totalVolume, required final  List<TopProductModel> topProducts, required final  List<TransactionModel> recentTransactions}): _topProducts = topProducts,_recentTransactions = recentTransactions;
+  const _AdminDashboardModel({required this.totalUsers, required this.totalProducts, required this.totalTransactions, @DecimalConverter() required this.totalVolume, required final  List<TopProductModel> topProducts, required final  List<TransactionModel> recentTransactions}): _topProducts = topProducts,_recentTransactions = recentTransactions;
   factory _AdminDashboardModel.fromJson(Map<String, dynamic> json) => _$AdminDashboardModelFromJson(json);
 
 @override final  int totalUsers;
 @override final  int totalProducts;
 @override final  int totalTransactions;
-@override final  double totalVolume;
+@override@DecimalConverter() final  double totalVolume;
  final  List<TopProductModel> _topProducts;
 @override List<TopProductModel> get topProducts {
   if (_topProducts is EqualUnmodifiableListView) return _topProducts;
@@ -819,7 +819,7 @@ abstract mixin class _$AdminDashboardModelCopyWith<$Res> implements $AdminDashbo
   factory _$AdminDashboardModelCopyWith(_AdminDashboardModel value, $Res Function(_AdminDashboardModel) _then) = __$AdminDashboardModelCopyWithImpl;
 @override @useResult
 $Res call({
- int totalUsers, int totalProducts, int totalTransactions, double totalVolume, List<TopProductModel> topProducts, List<TransactionModel> recentTransactions
+ int totalUsers, int totalProducts, int totalTransactions,@DecimalConverter() double totalVolume, List<TopProductModel> topProducts, List<TransactionModel> recentTransactions
 });
 
 

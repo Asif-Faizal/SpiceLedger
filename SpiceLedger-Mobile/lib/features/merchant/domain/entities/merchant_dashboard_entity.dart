@@ -52,7 +52,7 @@ class MerchantHoldingEntity extends Equatable {
   final double unrealizedPnL;
   final double unrealizedPnLPercent;
   final double realizedPnL;
-  final int weightPercent;
+  final double weightPercent;
 
   const MerchantHoldingEntity({
     required this.spiceGradeId,
