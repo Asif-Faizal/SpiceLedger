@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MerchantPositionModel {
 
-@JsonKey(name: 'userId') String get userId;@JsonKey(name: 'spiceGradeId') String get spiceGradeId; double get totalQty; double get totalCost; double get avgCost; double get todayPrice; double get realizedPnL; double get unrealizedPnL; String get updatedAt;
+@JsonKey(name: 'userId') String get userId;@JsonKey(name: 'spiceGradeId') String get spiceGradeId;@DecimalConverter() double get totalQty;@DecimalConverter() double get totalCost;@DecimalConverter() double get avgCost;@DecimalConverter() double get todayPrice;@DecimalConverter() double get realizedPnL;@DecimalConverter() double get unrealizedPnL; String get updatedAt;
 /// Create a copy of MerchantPositionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $MerchantPositionModelCopyWith<$Res>  {
   factory $MerchantPositionModelCopyWith(MerchantPositionModel value, $Res Function(MerchantPositionModel) _then) = _$MerchantPositionModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, double totalQty, double totalCost, double avgCost, double todayPrice, double realizedPnL, double unrealizedPnL, String updatedAt
+@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId,@DecimalConverter() double totalQty,@DecimalConverter() double totalCost,@DecimalConverter() double avgCost,@DecimalConverter() double todayPrice,@DecimalConverter() double realizedPnL,@DecimalConverter() double unrealizedPnL, String updatedAt
 });
 
 
@@ -161,7 +161,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  double totalQty,  double totalCost,  double avgCost,  double todayPrice,  double realizedPnL,  double unrealizedPnL,  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId, @DecimalConverter()  double totalQty, @DecimalConverter()  double totalCost, @DecimalConverter()  double avgCost, @DecimalConverter()  double todayPrice, @DecimalConverter()  double realizedPnL, @DecimalConverter()  double unrealizedPnL,  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MerchantPositionModel() when $default != null:
 return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_that.avgCost,_that.todayPrice,_that.realizedPnL,_that.unrealizedPnL,_that.updatedAt);case _:
@@ -182,7 +182,7 @@ return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  double totalQty,  double totalCost,  double avgCost,  double todayPrice,  double realizedPnL,  double unrealizedPnL,  String updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId, @DecimalConverter()  double totalQty, @DecimalConverter()  double totalCost, @DecimalConverter()  double avgCost, @DecimalConverter()  double todayPrice, @DecimalConverter()  double realizedPnL, @DecimalConverter()  double unrealizedPnL,  String updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _MerchantPositionModel():
 return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_that.avgCost,_that.todayPrice,_that.realizedPnL,_that.unrealizedPnL,_that.updatedAt);case _:
@@ -202,7 +202,7 @@ return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId,  double totalQty,  double totalCost,  double avgCost,  double todayPrice,  double realizedPnL,  double unrealizedPnL,  String updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'userId')  String userId, @JsonKey(name: 'spiceGradeId')  String spiceGradeId, @DecimalConverter()  double totalQty, @DecimalConverter()  double totalCost, @DecimalConverter()  double avgCost, @DecimalConverter()  double todayPrice, @DecimalConverter()  double realizedPnL, @DecimalConverter()  double unrealizedPnL,  String updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _MerchantPositionModel() when $default != null:
 return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_that.avgCost,_that.todayPrice,_that.realizedPnL,_that.unrealizedPnL,_that.updatedAt);case _:
@@ -217,17 +217,17 @@ return $default(_that.userId,_that.spiceGradeId,_that.totalQty,_that.totalCost,_
 @JsonSerializable()
 
 class _MerchantPositionModel implements MerchantPositionModel {
-  const _MerchantPositionModel({@JsonKey(name: 'userId') required this.userId, @JsonKey(name: 'spiceGradeId') required this.spiceGradeId, required this.totalQty, required this.totalCost, required this.avgCost, required this.todayPrice, required this.realizedPnL, required this.unrealizedPnL, required this.updatedAt});
+  const _MerchantPositionModel({@JsonKey(name: 'userId') required this.userId, @JsonKey(name: 'spiceGradeId') required this.spiceGradeId, @DecimalConverter() required this.totalQty, @DecimalConverter() required this.totalCost, @DecimalConverter() required this.avgCost, @DecimalConverter() required this.todayPrice, @DecimalConverter() required this.realizedPnL, @DecimalConverter() required this.unrealizedPnL, required this.updatedAt});
   factory _MerchantPositionModel.fromJson(Map<String, dynamic> json) => _$MerchantPositionModelFromJson(json);
 
 @override@JsonKey(name: 'userId') final  String userId;
 @override@JsonKey(name: 'spiceGradeId') final  String spiceGradeId;
-@override final  double totalQty;
-@override final  double totalCost;
-@override final  double avgCost;
-@override final  double todayPrice;
-@override final  double realizedPnL;
-@override final  double unrealizedPnL;
+@override@DecimalConverter() final  double totalQty;
+@override@DecimalConverter() final  double totalCost;
+@override@DecimalConverter() final  double avgCost;
+@override@DecimalConverter() final  double todayPrice;
+@override@DecimalConverter() final  double realizedPnL;
+@override@DecimalConverter() final  double unrealizedPnL;
 @override final  String updatedAt;
 
 /// Create a copy of MerchantPositionModel
@@ -263,7 +263,7 @@ abstract mixin class _$MerchantPositionModelCopyWith<$Res> implements $MerchantP
   factory _$MerchantPositionModelCopyWith(_MerchantPositionModel value, $Res Function(_MerchantPositionModel) _then) = __$MerchantPositionModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId, double totalQty, double totalCost, double avgCost, double todayPrice, double realizedPnL, double unrealizedPnL, String updatedAt
+@JsonKey(name: 'userId') String userId,@JsonKey(name: 'spiceGradeId') String spiceGradeId,@DecimalConverter() double totalQty,@DecimalConverter() double totalCost,@DecimalConverter() double avgCost,@DecimalConverter() double todayPrice,@DecimalConverter() double realizedPnL,@DecimalConverter() double unrealizedPnL, String updatedAt
 });
 
 

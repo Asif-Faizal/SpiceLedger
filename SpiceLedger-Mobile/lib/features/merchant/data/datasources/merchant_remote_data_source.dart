@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:graphql_flutter/graphql_flutter.dart' hide ErrorHandler;
 import 'package:injectable/injectable.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/json/decimal_converter.dart';
 import '../../../../core/network/error_handler.dart';
 import '../../../../core/network/models/api_response.dart';
 import '../../domain/entities/merchant_dashboard_entity.dart';
@@ -237,22 +238,22 @@ class MerchantRemoteDataSourceImpl implements MerchantRemoteDataSource {
                   spiceGradeId: pr['spiceGradeId']?.toString() ?? '',
                   productName: pr['productName']?.toString() ?? '',
                   gradeName: pr['gradeName']?.toString() ?? '',
-                  realizedPnL: (pr['realizedPnL'] as num?)?.toDouble() ?? 0,
+                  realizedPnL: parseDecimalOrNull(pr['realizedPnL']) ?? 0,
                 );
               })
               .toList();
           return PnlTrendPointEntity(
             date: p['date']?.toString() ?? '',
-            dailyRealizedPnL: (p['dailyRealizedPnL'] as num?)?.toDouble() ?? 0,
+            dailyRealizedPnL: parseDecimalOrNull(p['dailyRealizedPnL']) ?? 0,
             cumulativeRealizedPnL:
-                (p['cumulativeRealizedPnL'] as num?)?.toDouble() ?? 0,
+                parseDecimalOrNull(p['cumulativeRealizedPnL']) ?? 0,
             products: products,
           );
         })
         .toList();
     return MerchantPnlTrendEntity(
       days: (map['days'] as num?)?.toInt() ?? days,
-      periodRealizedPnL: (map['periodRealizedPnL'] as num?)?.toDouble() ?? 0,
+      periodRealizedPnL: parseDecimalOrNull(map['periodRealizedPnL']) ?? 0,
       points: points,
     );
   }
@@ -311,8 +312,8 @@ class MerchantRemoteDataSourceImpl implements MerchantRemoteDataSource {
                   spiceGradeId: pr['spiceGradeId']?.toString() ?? '',
                   productName: pr['productName']?.toString() ?? '',
                   gradeName: pr['gradeName']?.toString() ?? '',
-                  buyQuantity: (pr['buyQuantity'] as num?)?.toDouble() ?? 0,
-                  sellQuantity: (pr['sellQuantity'] as num?)?.toDouble() ?? 0,
+                  buyQuantity: parseDecimalOrNull(pr['buyQuantity']) ?? 0,
+                  sellQuantity: parseDecimalOrNull(pr['sellQuantity']) ?? 0,
                   buyCount: (pr['buyCount'] as num?)?.toInt() ?? 0,
                   sellCount: (pr['sellCount'] as num?)?.toInt() ?? 0,
                 );
@@ -320,8 +321,8 @@ class MerchantRemoteDataSourceImpl implements MerchantRemoteDataSource {
               .toList();
           return ActivityTrendPointEntity(
             date: p['date']?.toString() ?? '',
-            buyQuantity: (p['buyQuantity'] as num?)?.toDouble() ?? 0,
-            sellQuantity: (p['sellQuantity'] as num?)?.toDouble() ?? 0,
+            buyQuantity: parseDecimalOrNull(p['buyQuantity']) ?? 0,
+            sellQuantity: parseDecimalOrNull(p['sellQuantity']) ?? 0,
             buyCount: (p['buyCount'] as num?)?.toInt() ?? 0,
             sellCount: (p['sellCount'] as num?)?.toInt() ?? 0,
             products: products,
@@ -330,8 +331,8 @@ class MerchantRemoteDataSourceImpl implements MerchantRemoteDataSource {
         .toList();
     return MerchantActivityTrendEntity(
       days: (map['days'] as num?)?.toInt() ?? days,
-      totalBuyQuantity: (map['totalBuyQuantity'] as num?)?.toDouble() ?? 0,
-      totalSellQuantity: (map['totalSellQuantity'] as num?)?.toDouble() ?? 0,
+      totalBuyQuantity: parseDecimalOrNull(map['totalBuyQuantity']) ?? 0,
+      totalSellQuantity: parseDecimalOrNull(map['totalSellQuantity']) ?? 0,
       totalTrades: (map['totalTrades'] as num?)?.toInt() ?? 0,
       points: points,
     );

@@ -11,12 +11,14 @@ _MerchantPositionModel _$MerchantPositionModelFromJson(
 ) => _MerchantPositionModel(
   userId: json['userId'] as String,
   spiceGradeId: json['spiceGradeId'] as String,
-  totalQty: (json['totalQty'] as num).toDouble(),
-  totalCost: (json['totalCost'] as num).toDouble(),
-  avgCost: (json['avgCost'] as num).toDouble(),
-  todayPrice: (json['todayPrice'] as num).toDouble(),
-  realizedPnL: (json['realizedPnL'] as num).toDouble(),
-  unrealizedPnL: (json['unrealizedPnL'] as num).toDouble(),
+  totalQty: const DecimalConverter().fromJson(json['totalQty'] as Object),
+  totalCost: const DecimalConverter().fromJson(json['totalCost'] as Object),
+  avgCost: const DecimalConverter().fromJson(json['avgCost'] as Object),
+  todayPrice: const DecimalConverter().fromJson(json['todayPrice'] as Object),
+  realizedPnL: const DecimalConverter().fromJson(json['realizedPnL'] as Object),
+  unrealizedPnL: const DecimalConverter().fromJson(
+    json['unrealizedPnL'] as Object,
+  ),
   updatedAt: json['updatedAt'] as String,
 );
 
@@ -25,11 +27,11 @@ Map<String, dynamic> _$MerchantPositionModelToJson(
 ) => <String, dynamic>{
   'userId': instance.userId,
   'spiceGradeId': instance.spiceGradeId,
-  'totalQty': instance.totalQty,
-  'totalCost': instance.totalCost,
-  'avgCost': instance.avgCost,
-  'todayPrice': instance.todayPrice,
-  'realizedPnL': instance.realizedPnL,
-  'unrealizedPnL': instance.unrealizedPnL,
+  'totalQty': const DecimalConverter().toJson(instance.totalQty),
+  'totalCost': const DecimalConverter().toJson(instance.totalCost),
+  'avgCost': const DecimalConverter().toJson(instance.avgCost),
+  'todayPrice': const DecimalConverter().toJson(instance.todayPrice),
+  'realizedPnL': const DecimalConverter().toJson(instance.realizedPnL),
+  'unrealizedPnL': const DecimalConverter().toJson(instance.unrealizedPnL),
   'updatedAt': instance.updatedAt,
 };
