@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	_ "github.com/go-sql-driver/mysql"
@@ -26,7 +27,14 @@ func main() {
 	// 4. Initialize Service
 	marketService := market.NewMarketService(repo, logger)
 
-	// 5. Start gRPC Server
+	// 5. Close marketplace listings when their time is up
+	sweepCtx, stopSweeper := context.WithCancel(context.Background())
+	defer stopSweeper()
+	go market.RunExpirySweeper(sweepCtx, marketService, market.ExpirySweepInterval, func(err error) {
+		logger.Service().Error().Err(err).Msg("marketplace expiry sweep failed")
+	})
+
+	// 6. Start gRPC Server
 	if err := market.ListenGrpcServer(marketService, logger, config); err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}

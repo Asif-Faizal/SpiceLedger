@@ -237,6 +237,102 @@ message ReconcileInventoryResponse {
   repeated InventoryDiscrepancy discrepancies = 1;
 }
 
+// Marketplace. The acting merchant always comes from the JWT, so no request
+// carries a user id. Amounts are exact decimal strings; prices are per kg.
+// Timestamps are RFC 3339 in UTC, and empty when unset.
+
+message SellableLot {
+  string buy_lot_id = 1;
+  string purchase_date = 2; // YYYY-MM-DD
+  string purchase_price = 3;
+  string remaining_qty = 4;
+  string reserved_qty = 5; // already in an open listing
+  string available_qty = 6; // remaining - reserved
+}
+
+message GetSellableLotsRequest {
+  string spice_grade_id = 1;
+}
+
+message GetSellableLotsResponse {
+  repeated SellableLot lots = 1;
+}
+
+message ListingLotInput {
+  string buy_lot_id = 1;
+  string quantity = 2;
+}
+
+message CreateListingRequest {
+  string spice_grade_id = 1;
+  repeated ListingLotInput lots = 2;
+  string min_price = 3; // optional
+  string expires_at = 4; // optional RFC 3339
+  string idempotency_key = 5; // optional; a retry returns the first listing
+}
+
+message ListingLot {
+  string purchase_date = 1; // YYYY-MM-DD
+  string quantity = 2;
+}
+
+message Bid {
+  string id = 1;
+  string price = 2;
+  string created_at = 3;
+  bool is_mine = 4;
+  string bidder_name = 5; // only filled for the seller
+}
+
+message Listing {
+  string id = 1;
+  string spice_grade_id = 2;
+  string product_id = 3;
+  string product_name = 4;
+  string grade_name = 5;
+  string seller_name = 6;
+  string seller_city = 7;
+  string quantity = 8;
+  string min_price = 9;
+  string status = 10; // open | sold | cancelled | expired
+  bool ended = 11; // expires_at has passed
+  string expires_at = 12;
+  string created_at = 13;
+  string closed_at = 14;
+  uint32 bid_count = 15;
+  string highest_bid = 16;
+  bool is_mine = 17;
+  bool is_highest_bidder = 18;
+  string my_best_bid = 19;
+  string buyer_name = 20; // highest bidder; only filled for the seller
+  repeated ListingLot lots = 21;
+  repeated Bid bids = 22; // highest first; only on a single listing
+}
+
+message ListingResponse {
+  Listing listing = 1;
+}
+
+message PlaceBidRequest {
+  string listing_id = 1;
+  string price = 2;
+}
+
+message ListingIdRequest {
+  string listing_id = 1;
+}
+
+message ListListingsRequest {
+  string scope = 1; // OPEN | MINE | BIDS (default OPEN)
+  string product_id = 2; // optional
+  uint32 skip = 3;
+  uint32 take = 4;
+}
+
+message ListListingsResponse {
+  repeated Listing listings = 1;
+}
+
 service MarketService {
   rpc Buy(BuyRequest) returns (BuyResponse);
   rpc Sell(SellRequest) returns (SellResponse);
@@ -252,4 +348,13 @@ service MarketService {
   rpc GetPriceSnapshots(GetPriceSnapshotsRequest) returns (GetPriceSnapshotsResponse);
   // ReconcileInventory is read-only and admin-only. It never rewrites positions.
   rpc ReconcileInventory(ReconcileInventoryRequest) returns (ReconcileInventoryResponse);
+
+  rpc GetSellableLots(GetSellableLotsRequest) returns (GetSellableLotsResponse);
+  rpc CreateListing(CreateListingRequest) returns (ListingResponse);
+  rpc PlaceBid(PlaceBidRequest) returns (ListingResponse);
+  // CloseListing sells to the highest bidder. CancelListing withdraws the stock.
+  rpc CloseListing(ListingIdRequest) returns (ListingResponse);
+  rpc CancelListing(ListingIdRequest) returns (ListingResponse);
+  rpc GetListing(ListingIdRequest) returns (ListingResponse);
+  rpc ListListings(ListListingsRequest) returns (ListListingsResponse);
 }

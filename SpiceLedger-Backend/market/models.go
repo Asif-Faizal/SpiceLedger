@@ -37,9 +37,16 @@ type BuyLot struct {
 	SpiceGradeID  string
 	OriginalQty   decimal.Decimal
 	RemainingQty  decimal.Decimal
+	ReservedQty   decimal.Decimal
 	Price         decimal.Decimal
 	TradeDate     time.Time
 	CreatedAt     time.Time
+}
+
+// AvailableQty is what can still be sold or listed. Reserved stock is in an
+// open marketplace listing.
+func (l *BuyLot) AvailableQty() decimal.Decimal {
+	return l.RemainingQty.Sub(l.ReservedQty)
 }
 
 type SellAllocation struct {

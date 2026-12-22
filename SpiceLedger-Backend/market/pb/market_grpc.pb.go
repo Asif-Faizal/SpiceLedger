@@ -34,6 +34,13 @@ const (
 	MarketService_GetTradeStats_FullMethodName         = "/pb.MarketService/GetTradeStats"
 	MarketService_GetPriceSnapshots_FullMethodName     = "/pb.MarketService/GetPriceSnapshots"
 	MarketService_ReconcileInventory_FullMethodName    = "/pb.MarketService/ReconcileInventory"
+	MarketService_GetSellableLots_FullMethodName       = "/pb.MarketService/GetSellableLots"
+	MarketService_CreateListing_FullMethodName         = "/pb.MarketService/CreateListing"
+	MarketService_PlaceBid_FullMethodName              = "/pb.MarketService/PlaceBid"
+	MarketService_CloseListing_FullMethodName          = "/pb.MarketService/CloseListing"
+	MarketService_CancelListing_FullMethodName         = "/pb.MarketService/CancelListing"
+	MarketService_GetListing_FullMethodName            = "/pb.MarketService/GetListing"
+	MarketService_ListListings_FullMethodName          = "/pb.MarketService/ListListings"
 )
 
 // MarketServiceClient is the client API for MarketService service.
@@ -54,6 +61,14 @@ type MarketServiceClient interface {
 	GetPriceSnapshots(ctx context.Context, in *GetPriceSnapshotsRequest, opts ...grpc.CallOption) (*GetPriceSnapshotsResponse, error)
 	// ReconcileInventory is read-only and admin-only. It never rewrites positions.
 	ReconcileInventory(ctx context.Context, in *ReconcileInventoryRequest, opts ...grpc.CallOption) (*ReconcileInventoryResponse, error)
+	GetSellableLots(ctx context.Context, in *GetSellableLotsRequest, opts ...grpc.CallOption) (*GetSellableLotsResponse, error)
+	CreateListing(ctx context.Context, in *CreateListingRequest, opts ...grpc.CallOption) (*ListingResponse, error)
+	PlaceBid(ctx context.Context, in *PlaceBidRequest, opts ...grpc.CallOption) (*ListingResponse, error)
+	// CloseListing sells to the highest bidder. CancelListing withdraws the stock.
+	CloseListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error)
+	CancelListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error)
+	GetListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error)
+	ListListings(ctx context.Context, in *ListListingsRequest, opts ...grpc.CallOption) (*ListListingsResponse, error)
 }
 
 type marketServiceClient struct {
@@ -194,6 +209,76 @@ func (c *marketServiceClient) ReconcileInventory(ctx context.Context, in *Reconc
 	return out, nil
 }
 
+func (c *marketServiceClient) GetSellableLots(ctx context.Context, in *GetSellableLotsRequest, opts ...grpc.CallOption) (*GetSellableLotsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSellableLotsResponse)
+	err := c.cc.Invoke(ctx, MarketService_GetSellableLots_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) CreateListing(ctx context.Context, in *CreateListingRequest, opts ...grpc.CallOption) (*ListingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListingResponse)
+	err := c.cc.Invoke(ctx, MarketService_CreateListing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) PlaceBid(ctx context.Context, in *PlaceBidRequest, opts ...grpc.CallOption) (*ListingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListingResponse)
+	err := c.cc.Invoke(ctx, MarketService_PlaceBid_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) CloseListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListingResponse)
+	err := c.cc.Invoke(ctx, MarketService_CloseListing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) CancelListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListingResponse)
+	err := c.cc.Invoke(ctx, MarketService_CancelListing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) GetListing(ctx context.Context, in *ListingIdRequest, opts ...grpc.CallOption) (*ListingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListingResponse)
+	err := c.cc.Invoke(ctx, MarketService_GetListing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *marketServiceClient) ListListings(ctx context.Context, in *ListListingsRequest, opts ...grpc.CallOption) (*ListListingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListListingsResponse)
+	err := c.cc.Invoke(ctx, MarketService_ListListings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MarketServiceServer is the server API for MarketService service.
 // All implementations must embed UnimplementedMarketServiceServer
 // for forward compatibility.
@@ -212,6 +297,14 @@ type MarketServiceServer interface {
 	GetPriceSnapshots(context.Context, *GetPriceSnapshotsRequest) (*GetPriceSnapshotsResponse, error)
 	// ReconcileInventory is read-only and admin-only. It never rewrites positions.
 	ReconcileInventory(context.Context, *ReconcileInventoryRequest) (*ReconcileInventoryResponse, error)
+	GetSellableLots(context.Context, *GetSellableLotsRequest) (*GetSellableLotsResponse, error)
+	CreateListing(context.Context, *CreateListingRequest) (*ListingResponse, error)
+	PlaceBid(context.Context, *PlaceBidRequest) (*ListingResponse, error)
+	// CloseListing sells to the highest bidder. CancelListing withdraws the stock.
+	CloseListing(context.Context, *ListingIdRequest) (*ListingResponse, error)
+	CancelListing(context.Context, *ListingIdRequest) (*ListingResponse, error)
+	GetListing(context.Context, *ListingIdRequest) (*ListingResponse, error)
+	ListListings(context.Context, *ListListingsRequest) (*ListListingsResponse, error)
 	mustEmbedUnimplementedMarketServiceServer()
 }
 
@@ -260,6 +353,27 @@ func (UnimplementedMarketServiceServer) GetPriceSnapshots(context.Context, *GetP
 }
 func (UnimplementedMarketServiceServer) ReconcileInventory(context.Context, *ReconcileInventoryRequest) (*ReconcileInventoryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReconcileInventory not implemented")
+}
+func (UnimplementedMarketServiceServer) GetSellableLots(context.Context, *GetSellableLotsRequest) (*GetSellableLotsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSellableLots not implemented")
+}
+func (UnimplementedMarketServiceServer) CreateListing(context.Context, *CreateListingRequest) (*ListingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateListing not implemented")
+}
+func (UnimplementedMarketServiceServer) PlaceBid(context.Context, *PlaceBidRequest) (*ListingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PlaceBid not implemented")
+}
+func (UnimplementedMarketServiceServer) CloseListing(context.Context, *ListingIdRequest) (*ListingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CloseListing not implemented")
+}
+func (UnimplementedMarketServiceServer) CancelListing(context.Context, *ListingIdRequest) (*ListingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelListing not implemented")
+}
+func (UnimplementedMarketServiceServer) GetListing(context.Context, *ListingIdRequest) (*ListingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetListing not implemented")
+}
+func (UnimplementedMarketServiceServer) ListListings(context.Context, *ListListingsRequest) (*ListListingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListListings not implemented")
 }
 func (UnimplementedMarketServiceServer) mustEmbedUnimplementedMarketServiceServer() {}
 func (UnimplementedMarketServiceServer) testEmbeddedByValue()                       {}
@@ -516,6 +630,132 @@ func _MarketService_ReconcileInventory_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MarketService_GetSellableLots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSellableLotsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).GetSellableLots(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_GetSellableLots_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).GetSellableLots(ctx, req.(*GetSellableLotsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_CreateListing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateListingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).CreateListing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_CreateListing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).CreateListing(ctx, req.(*CreateListingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_PlaceBid_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PlaceBidRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).PlaceBid(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_PlaceBid_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).PlaceBid(ctx, req.(*PlaceBidRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_CloseListing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListingIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).CloseListing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_CloseListing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).CloseListing(ctx, req.(*ListingIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_CancelListing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListingIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).CancelListing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_CancelListing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).CancelListing(ctx, req.(*ListingIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_GetListing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListingIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).GetListing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_GetListing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).GetListing(ctx, req.(*ListingIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MarketService_ListListings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListListingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MarketServiceServer).ListListings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MarketService_ListListings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MarketServiceServer).ListListings(ctx, req.(*ListListingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MarketService_ServiceDesc is the grpc.ServiceDesc for MarketService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -574,6 +814,34 @@ var MarketService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReconcileInventory",
 			Handler:    _MarketService_ReconcileInventory_Handler,
+		},
+		{
+			MethodName: "GetSellableLots",
+			Handler:    _MarketService_GetSellableLots_Handler,
+		},
+		{
+			MethodName: "CreateListing",
+			Handler:    _MarketService_CreateListing_Handler,
+		},
+		{
+			MethodName: "PlaceBid",
+			Handler:    _MarketService_PlaceBid_Handler,
+		},
+		{
+			MethodName: "CloseListing",
+			Handler:    _MarketService_CloseListing_Handler,
+		},
+		{
+			MethodName: "CancelListing",
+			Handler:    _MarketService_CancelListing_Handler,
+		},
+		{
+			MethodName: "GetListing",
+			Handler:    _MarketService_GetListing_Handler,
+		},
+		{
+			MethodName: "ListListings",
+			Handler:    _MarketService_ListListings_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

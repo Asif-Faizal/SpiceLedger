@@ -85,6 +85,14 @@ type ComplexityRoot struct {
 		TotalVolume        func(childComplexity int) int
 	}
 
+	Bid struct {
+		BidderName func(childComplexity int) int
+		CreatedAt  func(childComplexity int) int
+		ID         func(childComplexity int) int
+		IsMine     func(childComplexity int) int
+		Price      func(childComplexity int) int
+	}
+
 	DailyPrice struct {
 		Date      func(childComplexity int) int
 		GradeID   func(childComplexity int) int
@@ -101,6 +109,36 @@ type ComplexityRoot struct {
 		Price       func(childComplexity int) int
 		ProductID   func(childComplexity int) int
 		Status      func(childComplexity int) int
+	}
+
+	Listing struct {
+		BidCount        func(childComplexity int) int
+		Bids            func(childComplexity int) int
+		BuyerName       func(childComplexity int) int
+		ClosedAt        func(childComplexity int) int
+		CreatedAt       func(childComplexity int) int
+		Ended           func(childComplexity int) int
+		ExpiresAt       func(childComplexity int) int
+		GradeName       func(childComplexity int) int
+		HighestBid      func(childComplexity int) int
+		ID              func(childComplexity int) int
+		IsHighestBidder func(childComplexity int) int
+		IsMine          func(childComplexity int) int
+		Lots            func(childComplexity int) int
+		MinPrice        func(childComplexity int) int
+		MyBestBid       func(childComplexity int) int
+		ProductID       func(childComplexity int) int
+		ProductName     func(childComplexity int) int
+		Quantity        func(childComplexity int) int
+		SellerCity      func(childComplexity int) int
+		SellerName      func(childComplexity int) int
+		SpiceGradeID    func(childComplexity int) int
+		Status          func(childComplexity int) int
+	}
+
+	ListingLot struct {
+		PurchaseDate func(childComplexity int) int
+		Quantity     func(childComplexity int) int
 	}
 
 	MerchantActivityTrend struct {
@@ -166,9 +204,13 @@ type ComplexityRoot struct {
 
 	Mutation struct {
 		Buy              func(childComplexity int, spiceGradeID string, quantity decimal.Decimal, price decimal.Decimal, tradeDate *string, idempotencyKey *string) int
+		CancelListing    func(childComplexity int, listingID string) int
+		CloseListing     func(childComplexity int, listingID string) int
 		CreateDailyPrice func(childComplexity int, input CreateDailyPriceInput) int
 		CreateGrade      func(childComplexity int, input CreateGradeInput) int
+		CreateListing    func(childComplexity int, input CreateListingInput) int
 		CreateProduct    func(childComplexity int, input CreateProductInput) int
+		PlaceBid         func(childComplexity int, listingID string, price decimal.Decimal) int
 		Sell             func(childComplexity int, spiceGradeID string, quantity decimal.Decimal, price decimal.Decimal, tradeDate *string, idempotencyKey *string) int
 	}
 
@@ -235,10 +277,22 @@ type ComplexityRoot struct {
 		GetPositions          func(childComplexity int) int
 		ListGradeTransactions func(childComplexity int, spiceGradeID string, skip *int, take *int, sort *string, dateFrom *string, dateTo *string) int
 		ListTransactions      func(childComplexity int, skip *int, take *int, spiceGradeID *string, productID *string, sort *string, dateFrom *string, dateTo *string) int
+		MarketplaceListing    func(childComplexity int, id string) int
+		MarketplaceListings   func(childComplexity int, scope *ListingScope, productID *string, skip *int, take *int) int
 		MerchantActivityTrend func(childComplexity int, days *int) int
 		MerchantDashboard     func(childComplexity int, days *int) int
 		MerchantPnlTrend      func(childComplexity int, days *int) int
 		Products              func(childComplexity int, date *string, search *string) int
+		SellableLots          func(childComplexity int, spiceGradeID string) int
+	}
+
+	SellableLot struct {
+		AvailableQty  func(childComplexity int) int
+		BuyLotID      func(childComplexity int) int
+		PurchaseDate  func(childComplexity int) int
+		PurchasePrice func(childComplexity int) int
+		RemainingQty  func(childComplexity int) int
+		ReservedQty   func(childComplexity int) int
 	}
 
 	TopProduct struct {
@@ -264,6 +318,10 @@ type MutationResolver interface {
 	CreateDailyPrice(ctx context.Context, input CreateDailyPriceInput) (*DailyPrice, error)
 	Buy(ctx context.Context, spiceGradeID string, quantity decimal.Decimal, price decimal.Decimal, tradeDate *string, idempotencyKey *string) (*Transaction, error)
 	Sell(ctx context.Context, spiceGradeID string, quantity decimal.Decimal, price decimal.Decimal, tradeDate *string, idempotencyKey *string) (*Transaction, error)
+	CreateListing(ctx context.Context, input CreateListingInput) (*Listing, error)
+	PlaceBid(ctx context.Context, listingID string, price decimal.Decimal) (*Listing, error)
+	CloseListing(ctx context.Context, listingID string) (*Listing, error)
+	CancelListing(ctx context.Context, listingID string) (*Listing, error)
 }
 type QueryResolver interface {
 	Products(ctx context.Context, date *string, search *string) ([]*ProductWithGradesAndPrice, error)
@@ -275,6 +333,9 @@ type QueryResolver interface {
 	MerchantDashboard(ctx context.Context, days *int) (*MerchantDashboard, error)
 	MerchantPnlTrend(ctx context.Context, days *int) (*MerchantPnlTrend, error)
 	MerchantActivityTrend(ctx context.Context, days *int) (*MerchantActivityTrend, error)
+	SellableLots(ctx context.Context, spiceGradeID string) ([]*SellableLot, error)
+	MarketplaceListings(ctx context.Context, scope *ListingScope, productID *string, skip *int, take *int) ([]*Listing, error)
+	MarketplaceListing(ctx context.Context, id string) (*Listing, error)
 }
 type __InputValueResolver interface {
 	IsDeprecated(ctx context.Context, obj *introspection.InputValue) (bool, error)
@@ -471,6 +532,41 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.AdminDashboard.TotalVolume(childComplexity), true
 
+	case "Bid.bidderName":
+		if e.complexity.Bid.BidderName == nil {
+			break
+		}
+
+		return e.complexity.Bid.BidderName(childComplexity), true
+
+	case "Bid.createdAt":
+		if e.complexity.Bid.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.Bid.CreatedAt(childComplexity), true
+
+	case "Bid.id":
+		if e.complexity.Bid.ID == nil {
+			break
+		}
+
+		return e.complexity.Bid.ID(childComplexity), true
+
+	case "Bid.isMine":
+		if e.complexity.Bid.IsMine == nil {
+			break
+		}
+
+		return e.complexity.Bid.IsMine(childComplexity), true
+
+	case "Bid.price":
+		if e.complexity.Bid.Price == nil {
+			break
+		}
+
+		return e.complexity.Bid.Price(childComplexity), true
+
 	case "DailyPrice.date":
 		if e.complexity.DailyPrice.Date == nil {
 			break
@@ -554,6 +650,174 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Grade.Status(childComplexity), true
+
+	case "Listing.bidCount":
+		if e.complexity.Listing.BidCount == nil {
+			break
+		}
+
+		return e.complexity.Listing.BidCount(childComplexity), true
+
+	case "Listing.bids":
+		if e.complexity.Listing.Bids == nil {
+			break
+		}
+
+		return e.complexity.Listing.Bids(childComplexity), true
+
+	case "Listing.buyerName":
+		if e.complexity.Listing.BuyerName == nil {
+			break
+		}
+
+		return e.complexity.Listing.BuyerName(childComplexity), true
+
+	case "Listing.closedAt":
+		if e.complexity.Listing.ClosedAt == nil {
+			break
+		}
+
+		return e.complexity.Listing.ClosedAt(childComplexity), true
+
+	case "Listing.createdAt":
+		if e.complexity.Listing.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.Listing.CreatedAt(childComplexity), true
+
+	case "Listing.ended":
+		if e.complexity.Listing.Ended == nil {
+			break
+		}
+
+		return e.complexity.Listing.Ended(childComplexity), true
+
+	case "Listing.expiresAt":
+		if e.complexity.Listing.ExpiresAt == nil {
+			break
+		}
+
+		return e.complexity.Listing.ExpiresAt(childComplexity), true
+
+	case "Listing.gradeName":
+		if e.complexity.Listing.GradeName == nil {
+			break
+		}
+
+		return e.complexity.Listing.GradeName(childComplexity), true
+
+	case "Listing.highestBid":
+		if e.complexity.Listing.HighestBid == nil {
+			break
+		}
+
+		return e.complexity.Listing.HighestBid(childComplexity), true
+
+	case "Listing.id":
+		if e.complexity.Listing.ID == nil {
+			break
+		}
+
+		return e.complexity.Listing.ID(childComplexity), true
+
+	case "Listing.isHighestBidder":
+		if e.complexity.Listing.IsHighestBidder == nil {
+			break
+		}
+
+		return e.complexity.Listing.IsHighestBidder(childComplexity), true
+
+	case "Listing.isMine":
+		if e.complexity.Listing.IsMine == nil {
+			break
+		}
+
+		return e.complexity.Listing.IsMine(childComplexity), true
+
+	case "Listing.lots":
+		if e.complexity.Listing.Lots == nil {
+			break
+		}
+
+		return e.complexity.Listing.Lots(childComplexity), true
+
+	case "Listing.minPrice":
+		if e.complexity.Listing.MinPrice == nil {
+			break
+		}
+
+		return e.complexity.Listing.MinPrice(childComplexity), true
+
+	case "Listing.myBestBid":
+		if e.complexity.Listing.MyBestBid == nil {
+			break
+		}
+
+		return e.complexity.Listing.MyBestBid(childComplexity), true
+
+	case "Listing.productId":
+		if e.complexity.Listing.ProductID == nil {
+			break
+		}
+
+		return e.complexity.Listing.ProductID(childComplexity), true
+
+	case "Listing.productName":
+		if e.complexity.Listing.ProductName == nil {
+			break
+		}
+
+		return e.complexity.Listing.ProductName(childComplexity), true
+
+	case "Listing.quantity":
+		if e.complexity.Listing.Quantity == nil {
+			break
+		}
+
+		return e.complexity.Listing.Quantity(childComplexity), true
+
+	case "Listing.sellerCity":
+		if e.complexity.Listing.SellerCity == nil {
+			break
+		}
+
+		return e.complexity.Listing.SellerCity(childComplexity), true
+
+	case "Listing.sellerName":
+		if e.complexity.Listing.SellerName == nil {
+			break
+		}
+
+		return e.complexity.Listing.SellerName(childComplexity), true
+
+	case "Listing.spiceGradeId":
+		if e.complexity.Listing.SpiceGradeID == nil {
+			break
+		}
+
+		return e.complexity.Listing.SpiceGradeID(childComplexity), true
+
+	case "Listing.status":
+		if e.complexity.Listing.Status == nil {
+			break
+		}
+
+		return e.complexity.Listing.Status(childComplexity), true
+
+	case "ListingLot.purchaseDate":
+		if e.complexity.ListingLot.PurchaseDate == nil {
+			break
+		}
+
+		return e.complexity.ListingLot.PurchaseDate(childComplexity), true
+
+	case "ListingLot.quantity":
+		if e.complexity.ListingLot.Quantity == nil {
+			break
+		}
+
+		return e.complexity.ListingLot.Quantity(childComplexity), true
 
 	case "MerchantActivityTrend.days":
 		if e.complexity.MerchantActivityTrend.Days == nil {
@@ -868,6 +1132,30 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Buy(childComplexity, args["spiceGradeId"].(string), args["quantity"].(decimal.Decimal), args["price"].(decimal.Decimal), args["tradeDate"].(*string), args["idempotencyKey"].(*string)), true
 
+	case "Mutation.cancelListing":
+		if e.complexity.Mutation.CancelListing == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_cancelListing_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.CancelListing(childComplexity, args["listingId"].(string)), true
+
+	case "Mutation.closeListing":
+		if e.complexity.Mutation.CloseListing == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_closeListing_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.CloseListing(childComplexity, args["listingId"].(string)), true
+
 	case "Mutation.createDailyPrice":
 		if e.complexity.Mutation.CreateDailyPrice == nil {
 			break
@@ -892,6 +1180,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.CreateGrade(childComplexity, args["input"].(CreateGradeInput)), true
 
+	case "Mutation.createListing":
+		if e.complexity.Mutation.CreateListing == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createListing_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.CreateListing(childComplexity, args["input"].(CreateListingInput)), true
+
 	case "Mutation.createProduct":
 		if e.complexity.Mutation.CreateProduct == nil {
 			break
@@ -903,6 +1203,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.CreateProduct(childComplexity, args["input"].(CreateProductInput)), true
+
+	case "Mutation.placeBid":
+		if e.complexity.Mutation.PlaceBid == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_placeBid_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.PlaceBid(childComplexity, args["listingId"].(string), args["price"].(decimal.Decimal)), true
 
 	case "Mutation.sell":
 		if e.complexity.Mutation.Sell == nil {
@@ -1218,6 +1530,30 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.ListTransactions(childComplexity, args["skip"].(*int), args["take"].(*int), args["spiceGradeId"].(*string), args["productId"].(*string), args["sort"].(*string), args["dateFrom"].(*string), args["dateTo"].(*string)), true
 
+	case "Query.marketplaceListing":
+		if e.complexity.Query.MarketplaceListing == nil {
+			break
+		}
+
+		args, err := ec.field_Query_marketplaceListing_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.MarketplaceListing(childComplexity, args["id"].(string)), true
+
+	case "Query.marketplaceListings":
+		if e.complexity.Query.MarketplaceListings == nil {
+			break
+		}
+
+		args, err := ec.field_Query_marketplaceListings_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.MarketplaceListings(childComplexity, args["scope"].(*ListingScope), args["productId"].(*string), args["skip"].(*int), args["take"].(*int)), true
+
 	case "Query.merchantActivityTrend":
 		if e.complexity.Query.MerchantActivityTrend == nil {
 			break
@@ -1265,6 +1601,60 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Products(childComplexity, args["date"].(*string), args["search"].(*string)), true
+
+	case "Query.sellableLots":
+		if e.complexity.Query.SellableLots == nil {
+			break
+		}
+
+		args, err := ec.field_Query_sellableLots_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.SellableLots(childComplexity, args["spiceGradeId"].(string)), true
+
+	case "SellableLot.availableQty":
+		if e.complexity.SellableLot.AvailableQty == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.AvailableQty(childComplexity), true
+
+	case "SellableLot.buyLotId":
+		if e.complexity.SellableLot.BuyLotID == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.BuyLotID(childComplexity), true
+
+	case "SellableLot.purchaseDate":
+		if e.complexity.SellableLot.PurchaseDate == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.PurchaseDate(childComplexity), true
+
+	case "SellableLot.purchasePrice":
+		if e.complexity.SellableLot.PurchasePrice == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.PurchasePrice(childComplexity), true
+
+	case "SellableLot.remainingQty":
+		if e.complexity.SellableLot.RemainingQty == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.RemainingQty(childComplexity), true
+
+	case "SellableLot.reservedQty":
+		if e.complexity.SellableLot.ReservedQty == nil {
+			break
+		}
+
+		return e.complexity.SellableLot.ReservedQty(childComplexity), true
 
 	case "TopProduct.name":
 		if e.complexity.TopProduct.Name == nil {
@@ -1346,7 +1736,9 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
 		ec.unmarshalInputCreateDailyPriceInput,
 		ec.unmarshalInputCreateGradeInput,
+		ec.unmarshalInputCreateListingInput,
 		ec.unmarshalInputCreateProductInput,
+		ec.unmarshalInputListingLotInput,
 	)
 	first := true
 
@@ -1514,13 +1906,43 @@ func (ec *executionContext) field_Mutation_buy_args(ctx context.Context, rawArgs
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_cancelListing_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["listingId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("listingId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["listingId"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_closeListing_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["listingId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("listingId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["listingId"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_createDailyPrice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
 	var arg0 CreateDailyPriceInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateDailyPriceInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateDailyPriceInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateDailyPriceInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateDailyPriceInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1535,7 +1957,22 @@ func (ec *executionContext) field_Mutation_createGrade_args(ctx context.Context,
 	var arg0 CreateGradeInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateGradeInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateGradeInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateGradeInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateGradeInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_createListing_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 CreateListingInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNCreateListingInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateListingInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1550,12 +1987,36 @@ func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Contex
 	var arg0 CreateProductInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateProductInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateProductInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateProductInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateProductInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_placeBid_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["listingId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("listingId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["listingId"] = arg0
+	var arg1 decimal.Decimal
+	if tmp, ok := rawArgs["price"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("price"))
+		arg1, err = ec.unmarshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["price"] = arg1
 	return args, nil
 }
 
@@ -1769,6 +2230,63 @@ func (ec *executionContext) field_Query_listTransactions_args(ctx context.Contex
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_marketplaceListing_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["id"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_marketplaceListings_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 *ListingScope
+	if tmp, ok := rawArgs["scope"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("scope"))
+		arg0, err = ec.unmarshalOListingScope2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingScope(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["scope"] = arg0
+	var arg1 *string
+	if tmp, ok := rawArgs["productId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("productId"))
+		arg1, err = ec.unmarshalOID2ᚖstring(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["productId"] = arg1
+	var arg2 *int
+	if tmp, ok := rawArgs["skip"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("skip"))
+		arg2, err = ec.unmarshalOInt2ᚖint(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["skip"] = arg2
+	var arg3 *int
+	if tmp, ok := rawArgs["take"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("take"))
+		arg3, err = ec.unmarshalOInt2ᚖint(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["take"] = arg3
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_merchantActivityTrend_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -1835,6 +2353,21 @@ func (ec *executionContext) field_Query_products_args(ctx context.Context, rawAr
 		}
 	}
 	args["search"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_sellableLots_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["spiceGradeId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("spiceGradeId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["spiceGradeId"] = arg0
 	return args, nil
 }
 
@@ -2374,7 +2907,7 @@ func (ec *executionContext) _ActivityDayDetail_products(ctx context.Context, fie
 	}
 	res := resTmp.([]*ActivityProductDay)
 	fc.Result = res
-	return ec.marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityProductDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityProductDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ActivityDayDetail_products(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2918,7 +3451,7 @@ func (ec *executionContext) _AdminDashboard_recentTransactions(ctx context.Conte
 	}
 	res := resTmp.([]*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AdminDashboard_recentTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2980,7 +3513,7 @@ func (ec *executionContext) _AdminDashboard_topProducts(ctx context.Context, fie
 	}
 	res := resTmp.([]*TopProduct)
 	fc.Result = res
-	return ec.marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTopProductᚄ(ctx, field.Selections, res)
+	return ec.marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTopProductᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AdminDashboard_topProducts(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2997,6 +3530,223 @@ func (ec *executionContext) fieldContext_AdminDashboard_topProducts(ctx context.
 				return ec.fieldContext_TopProduct_volume(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TopProduct", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bid_id(ctx context.Context, field graphql.CollectedField, obj *Bid) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Bid_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Bid_id(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bid",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bid_price(ctx context.Context, field graphql.CollectedField, obj *Bid) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Bid_price(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Price, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Bid_price(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bid",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bid_createdAt(ctx context.Context, field graphql.CollectedField, obj *Bid) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Bid_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Bid_createdAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bid",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bid_isMine(ctx context.Context, field graphql.CollectedField, obj *Bid) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Bid_isMine(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsMine, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Bid_isMine(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bid",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Bid_bidderName(ctx context.Context, field graphql.CollectedField, obj *Bid) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Bid_bidderName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BidderName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Bid_bidderName(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Bid",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -3530,6 +4280,1062 @@ func (ec *executionContext) fieldContext_Grade_price(ctx context.Context, field 
 	return fc, nil
 }
 
+func (ec *executionContext) _Listing_id(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_id(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_spiceGradeId(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_spiceGradeId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SpiceGradeID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_spiceGradeId(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_productId(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_productId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_productId(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_productName(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_productName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_productName(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_gradeName(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_gradeName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.GradeName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_gradeName(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_sellerName(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_sellerName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SellerName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_sellerName(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_sellerCity(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_sellerCity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SellerCity, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_sellerCity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_quantity(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_quantity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Quantity, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_quantity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_minPrice(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_minPrice(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MinPrice, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*decimal.Decimal)
+	fc.Result = res
+	return ec.marshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_minPrice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_status(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_status(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Status, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_status(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_ended(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_ended(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ended, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_ended(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_expiresAt(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_expiresAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExpiresAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_expiresAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_createdAt(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_createdAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_closedAt(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_closedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ClosedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_closedAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_bidCount(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_bidCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BidCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_bidCount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_highestBid(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_highestBid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HighestBid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*decimal.Decimal)
+	fc.Result = res
+	return ec.marshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_highestBid(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_isMine(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_isMine(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsMine, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_isMine(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_isHighestBidder(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_isHighestBidder(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsHighestBidder, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_isHighestBidder(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_myBestBid(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_myBestBid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MyBestBid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*decimal.Decimal)
+	fc.Result = res
+	return ec.marshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_myBestBid(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_buyerName(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_buyerName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BuyerName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_buyerName(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_lots(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_lots(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Lots, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*ListingLot)
+	fc.Result = res
+	return ec.marshalNListingLot2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_lots(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "purchaseDate":
+				return ec.fieldContext_ListingLot_purchaseDate(ctx, field)
+			case "quantity":
+				return ec.fieldContext_ListingLot_quantity(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ListingLot", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Listing_bids(ctx context.Context, field graphql.CollectedField, obj *Listing) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Listing_bids(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Bids, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*Bid)
+	fc.Result = res
+	return ec.marshalNBid2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐBidᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Listing_bids(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Listing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Bid_id(ctx, field)
+			case "price":
+				return ec.fieldContext_Bid_price(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Bid_createdAt(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Bid_isMine(ctx, field)
+			case "bidderName":
+				return ec.fieldContext_Bid_bidderName(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Bid", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ListingLot_purchaseDate(ctx context.Context, field graphql.CollectedField, obj *ListingLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ListingLot_purchaseDate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PurchaseDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ListingLot_purchaseDate(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ListingLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ListingLot_quantity(ctx context.Context, field graphql.CollectedField, obj *ListingLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ListingLot_quantity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Quantity, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ListingLot_quantity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ListingLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _MerchantActivityTrend_days(ctx context.Context, field graphql.CollectedField, obj *MerchantActivityTrend) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_MerchantActivityTrend_days(ctx, field)
 	if err != nil {
@@ -3734,7 +5540,7 @@ func (ec *executionContext) _MerchantActivityTrend_points(ctx context.Context, f
 	}
 	res := resTmp.([]*ActivityDayDetail)
 	fc.Result = res
-	return ec.marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayDetailᚄ(ctx, field.Selections, res)
+	return ec.marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayDetailᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantActivityTrend_points(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3792,7 +5598,7 @@ func (ec *executionContext) _MerchantDashboard_summary(ctx context.Context, fiel
 	}
 	res := resTmp.(*MerchantSummary)
 	fc.Result = res
-	return ec.marshalNMerchantSummary2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantSummary(ctx, field.Selections, res)
+	return ec.marshalNMerchantSummary2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantSummary(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_summary(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3858,7 +5664,7 @@ func (ec *executionContext) _MerchantDashboard_holdings(ctx context.Context, fie
 	}
 	res := resTmp.([]*MerchantHolding)
 	fc.Result = res
-	return ec.marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantHoldingᚄ(ctx, field.Selections, res)
+	return ec.marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantHoldingᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_holdings(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3928,7 +5734,7 @@ func (ec *executionContext) _MerchantDashboard_portfolioMix(ctx context.Context,
 	}
 	res := resTmp.([]*PortfolioSlice)
 	fc.Result = res
-	return ec.marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPortfolioSliceᚄ(ctx, field.Selections, res)
+	return ec.marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPortfolioSliceᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_portfolioMix(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3980,7 +5786,7 @@ func (ec *executionContext) _MerchantDashboard_pnlTrend(ctx context.Context, fie
 	}
 	res := resTmp.([]*PnLPoint)
 	fc.Result = res
-	return ec.marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLPointᚄ(ctx, field.Selections, res)
+	return ec.marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLPointᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_pnlTrend(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4032,7 +5838,7 @@ func (ec *executionContext) _MerchantDashboard_activityTrend(ctx context.Context
 	}
 	res := resTmp.([]*ActivityDay)
 	fc.Result = res
-	return ec.marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_activityTrend(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4088,7 +5894,7 @@ func (ec *executionContext) _MerchantDashboard_recentTransactions(ctx context.Co
 	}
 	res := resTmp.([]*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_recentTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4150,7 +5956,7 @@ func (ec *executionContext) _MerchantDashboard_insights(ctx context.Context, fie
 	}
 	res := resTmp.([]*MerchantInsight)
 	fc.Result = res
-	return ec.marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantInsightᚄ(ctx, field.Selections, res)
+	return ec.marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantInsightᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_insights(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4206,7 +6012,7 @@ func (ec *executionContext) _MerchantDashboard_movers(ctx context.Context, field
 	}
 	res := resTmp.([]*PriceMover)
 	fc.Result = res
-	return ec.marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPriceMoverᚄ(ctx, field.Selections, res)
+	return ec.marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPriceMoverᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantDashboard_movers(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5099,7 +6905,7 @@ func (ec *executionContext) _MerchantPnlTrend_points(ctx context.Context, field 
 	}
 	res := resTmp.([]*PnLDayDetail)
 	fc.Result = res
-	return ec.marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLDayDetailᚄ(ctx, field.Selections, res)
+	return ec.marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLDayDetailᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_MerchantPnlTrend_points(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5593,7 +7399,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 	}
 	res := resTmp.(*ProductWithGradesAndPrice)
 	fc.Result = res
-	return ec.marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPrice(ctx, field.Selections, res)
+	return ec.marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPrice(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5662,7 +7468,7 @@ func (ec *executionContext) _Mutation_createGrade(ctx context.Context, field gra
 	}
 	res := resTmp.(*GradeWithPrice)
 	fc.Result = res
-	return ec.marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPrice(ctx, field.Selections, res)
+	return ec.marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPrice(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createGrade(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5731,7 +7537,7 @@ func (ec *executionContext) _Mutation_createDailyPrice(ctx context.Context, fiel
 	}
 	res := resTmp.(*DailyPrice)
 	fc.Result = res
-	return ec.marshalNDailyPrice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐDailyPrice(ctx, field.Selections, res)
+	return ec.marshalNDailyPrice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐDailyPrice(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createDailyPrice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5800,7 +7606,7 @@ func (ec *executionContext) _Mutation_buy(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransaction(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransaction(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_buy(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5873,7 +7679,7 @@ func (ec *executionContext) _Mutation_sell(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransaction(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransaction(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_sell(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5912,6 +7718,410 @@ func (ec *executionContext) fieldContext_Mutation_sell(ctx context.Context, fiel
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_sell_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createListing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_createListing(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().CreateListing(rctx, fc.Args["input"].(CreateListingInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_createListing(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createListing_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_placeBid(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_placeBid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().PlaceBid(rctx, fc.Args["listingId"].(string), fc.Args["price"].(decimal.Decimal))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_placeBid(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_placeBid_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_closeListing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_closeListing(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().CloseListing(rctx, fc.Args["listingId"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_closeListing(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_closeListing_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_cancelListing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_cancelListing(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().CancelListing(rctx, fc.Args["listingId"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_cancelListing(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_cancelListing_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -6078,7 +8288,7 @@ func (ec *executionContext) _PnLDayDetail_products(ctx context.Context, field gr
 	}
 	res := resTmp.([]*PnLProductDay)
 	fc.Result = res
-	return ec.marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLProductDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLProductDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_PnLDayDetail_products(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7496,7 +9706,7 @@ func (ec *executionContext) _Product_grades(ctx context.Context, field graphql.C
 	}
 	res := resTmp.([]*GradeWithPrice)
 	fc.Result = res
-	return ec.marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPriceᚄ(ctx, field.Selections, res)
+	return ec.marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPriceᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Product_grades(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7554,7 +9764,7 @@ func (ec *executionContext) _Query_products(ctx context.Context, field graphql.C
 	}
 	res := resTmp.([]*ProductWithGradesAndPrice)
 	fc.Result = res
-	return ec.marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPriceᚄ(ctx, field.Selections, res)
+	return ec.marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPriceᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_products(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7623,7 +9833,7 @@ func (ec *executionContext) _Query_getGradePosition(ctx context.Context, field g
 	}
 	res := resTmp.(*PositionView)
 	fc.Result = res
-	return ec.marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionView(ctx, field.Selections, res)
+	return ec.marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionView(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_getGradePosition(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7698,7 +9908,7 @@ func (ec *executionContext) _Query_getPositions(ctx context.Context, field graph
 	}
 	res := resTmp.([]*PositionView)
 	fc.Result = res
-	return ec.marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionViewᚄ(ctx, field.Selections, res)
+	return ec.marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionViewᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_getPositions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7762,7 +9972,7 @@ func (ec *executionContext) _Query_listGradeTransactions(ctx context.Context, fi
 	}
 	res := resTmp.([]*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_listGradeTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7835,7 +10045,7 @@ func (ec *executionContext) _Query_listTransactions(ctx context.Context, field g
 	}
 	res := resTmp.([]*Transaction)
 	fc.Result = res
-	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
+	return ec.marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransactionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_listTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7908,7 +10118,7 @@ func (ec *executionContext) _Query_adminDashboard(ctx context.Context, field gra
 	}
 	res := resTmp.(*AdminDashboard)
 	fc.Result = res
-	return ec.marshalNAdminDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐAdminDashboard(ctx, field.Selections, res)
+	return ec.marshalNAdminDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐAdminDashboard(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_adminDashboard(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7966,7 +10176,7 @@ func (ec *executionContext) _Query_merchantDashboard(ctx context.Context, field 
 	}
 	res := resTmp.(*MerchantDashboard)
 	fc.Result = res
-	return ec.marshalNMerchantDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantDashboard(ctx, field.Selections, res)
+	return ec.marshalNMerchantDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantDashboard(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_merchantDashboard(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8039,7 +10249,7 @@ func (ec *executionContext) _Query_merchantPnlTrend(ctx context.Context, field g
 	}
 	res := resTmp.(*MerchantPnlTrend)
 	fc.Result = res
-	return ec.marshalNMerchantPnlTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantPnlTrend(ctx, field.Selections, res)
+	return ec.marshalNMerchantPnlTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantPnlTrend(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_merchantPnlTrend(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8102,7 +10312,7 @@ func (ec *executionContext) _Query_merchantActivityTrend(ctx context.Context, fi
 	}
 	res := resTmp.(*MerchantActivityTrend)
 	fc.Result = res
-	return ec.marshalNMerchantActivityTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantActivityTrend(ctx, field.Selections, res)
+	return ec.marshalNMerchantActivityTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantActivityTrend(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_merchantActivityTrend(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8135,6 +10345,277 @@ func (ec *executionContext) fieldContext_Query_merchantActivityTrend(ctx context
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_merchantActivityTrend_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_sellableLots(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_sellableLots(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().SellableLots(rctx, fc.Args["spiceGradeId"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*SellableLot)
+	fc.Result = res
+	return ec.marshalNSellableLot2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐSellableLotᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_sellableLots(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "buyLotId":
+				return ec.fieldContext_SellableLot_buyLotId(ctx, field)
+			case "purchaseDate":
+				return ec.fieldContext_SellableLot_purchaseDate(ctx, field)
+			case "purchasePrice":
+				return ec.fieldContext_SellableLot_purchasePrice(ctx, field)
+			case "remainingQty":
+				return ec.fieldContext_SellableLot_remainingQty(ctx, field)
+			case "reservedQty":
+				return ec.fieldContext_SellableLot_reservedQty(ctx, field)
+			case "availableQty":
+				return ec.fieldContext_SellableLot_availableQty(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SellableLot", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_sellableLots_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_marketplaceListings(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_marketplaceListings(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().MarketplaceListings(rctx, fc.Args["scope"].(*ListingScope), fc.Args["productId"].(*string), fc.Args["skip"].(*int), fc.Args["take"].(*int))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_marketplaceListings(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_marketplaceListings_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_marketplaceListing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_marketplaceListing(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().MarketplaceListing(rctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*Listing)
+	fc.Result = res
+	return ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_marketplaceListing(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Listing_id(ctx, field)
+			case "spiceGradeId":
+				return ec.fieldContext_Listing_spiceGradeId(ctx, field)
+			case "productId":
+				return ec.fieldContext_Listing_productId(ctx, field)
+			case "productName":
+				return ec.fieldContext_Listing_productName(ctx, field)
+			case "gradeName":
+				return ec.fieldContext_Listing_gradeName(ctx, field)
+			case "sellerName":
+				return ec.fieldContext_Listing_sellerName(ctx, field)
+			case "sellerCity":
+				return ec.fieldContext_Listing_sellerCity(ctx, field)
+			case "quantity":
+				return ec.fieldContext_Listing_quantity(ctx, field)
+			case "minPrice":
+				return ec.fieldContext_Listing_minPrice(ctx, field)
+			case "status":
+				return ec.fieldContext_Listing_status(ctx, field)
+			case "ended":
+				return ec.fieldContext_Listing_ended(ctx, field)
+			case "expiresAt":
+				return ec.fieldContext_Listing_expiresAt(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Listing_createdAt(ctx, field)
+			case "closedAt":
+				return ec.fieldContext_Listing_closedAt(ctx, field)
+			case "bidCount":
+				return ec.fieldContext_Listing_bidCount(ctx, field)
+			case "highestBid":
+				return ec.fieldContext_Listing_highestBid(ctx, field)
+			case "isMine":
+				return ec.fieldContext_Listing_isMine(ctx, field)
+			case "isHighestBidder":
+				return ec.fieldContext_Listing_isHighestBidder(ctx, field)
+			case "myBestBid":
+				return ec.fieldContext_Listing_myBestBid(ctx, field)
+			case "buyerName":
+				return ec.fieldContext_Listing_buyerName(ctx, field)
+			case "lots":
+				return ec.fieldContext_Listing_lots(ctx, field)
+			case "bids":
+				return ec.fieldContext_Listing_bids(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Listing", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_marketplaceListing_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -8267,6 +10748,270 @@ func (ec *executionContext) fieldContext_Query___schema(ctx context.Context, fie
 				return ec.fieldContext___Schema_directives(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type __Schema", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_buyLotId(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_buyLotId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BuyLotID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_buyLotId(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_purchaseDate(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_purchaseDate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PurchaseDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_purchaseDate(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_purchasePrice(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_purchasePrice(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PurchasePrice, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_purchasePrice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_remainingQty(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_remainingQty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.RemainingQty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_remainingQty(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_reservedQty(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_reservedQty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ReservedQty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_reservedQty(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SellableLot_availableQty(ctx context.Context, field graphql.CollectedField, obj *SellableLot) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SellableLot_availableQty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AvailableQty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(decimal.Decimal)
+	fc.Result = res
+	return ec.marshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SellableLot_availableQty(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SellableLot",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Decimal does not have child fields")
 		},
 	}
 	return fc, nil
@@ -10780,6 +13525,61 @@ func (ec *executionContext) unmarshalInputCreateGradeInput(ctx context.Context, 
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputCreateListingInput(ctx context.Context, obj interface{}) (CreateListingInput, error) {
+	var it CreateListingInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"spiceGradeId", "lots", "minPrice", "expiresAt", "idempotencyKey"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "spiceGradeId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("spiceGradeId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SpiceGradeID = data
+		case "lots":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lots"))
+			data, err := ec.unmarshalNListingLotInput2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Lots = data
+		case "minPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("minPrice"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.MinPrice = data
+		case "expiresAt":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expiresAt"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ExpiresAt = data
+		case "idempotencyKey":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("idempotencyKey"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IdempotencyKey = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context, obj interface{}) (CreateProductInput, error) {
 	var it CreateProductInput
 	asMap := map[string]interface{}{}
@@ -10829,6 +13629,40 @@ func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context
 				return it, err
 			}
 			it.Status = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputListingLotInput(ctx context.Context, obj interface{}) (ListingLotInput, error) {
+	var it ListingLotInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"buyLotId", "quantity"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "buyLotId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("buyLotId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BuyLotID = data
+		case "quantity":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("quantity"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Quantity = data
 		}
 	}
 
@@ -11099,6 +13933,62 @@ func (ec *executionContext) _AdminDashboard(ctx context.Context, sel ast.Selecti
 	return out
 }
 
+var bidImplementors = []string{"Bid"}
+
+func (ec *executionContext) _Bid(ctx context.Context, sel ast.SelectionSet, obj *Bid) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bidImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Bid")
+		case "id":
+			out.Values[i] = ec._Bid_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "price":
+			out.Values[i] = ec._Bid_price(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._Bid_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isMine":
+			out.Values[i] = ec._Bid_isMine(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "bidderName":
+			out.Values[i] = ec._Bid_bidderName(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var dailyPriceImplementors = []string{"DailyPrice"}
 
 func (ec *executionContext) _DailyPrice(ctx context.Context, sel ast.SelectionSet, obj *DailyPrice) graphql.Marshaler {
@@ -11201,6 +14091,176 @@ func (ec *executionContext) _Grade(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "price":
 			out.Values[i] = ec._Grade_price(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var listingImplementors = []string{"Listing"}
+
+func (ec *executionContext) _Listing(ctx context.Context, sel ast.SelectionSet, obj *Listing) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, listingImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Listing")
+		case "id":
+			out.Values[i] = ec._Listing_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "spiceGradeId":
+			out.Values[i] = ec._Listing_spiceGradeId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productId":
+			out.Values[i] = ec._Listing_productId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productName":
+			out.Values[i] = ec._Listing_productName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "gradeName":
+			out.Values[i] = ec._Listing_gradeName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sellerName":
+			out.Values[i] = ec._Listing_sellerName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sellerCity":
+			out.Values[i] = ec._Listing_sellerCity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "quantity":
+			out.Values[i] = ec._Listing_quantity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "minPrice":
+			out.Values[i] = ec._Listing_minPrice(ctx, field, obj)
+		case "status":
+			out.Values[i] = ec._Listing_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ended":
+			out.Values[i] = ec._Listing_ended(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expiresAt":
+			out.Values[i] = ec._Listing_expiresAt(ctx, field, obj)
+		case "createdAt":
+			out.Values[i] = ec._Listing_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closedAt":
+			out.Values[i] = ec._Listing_closedAt(ctx, field, obj)
+		case "bidCount":
+			out.Values[i] = ec._Listing_bidCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "highestBid":
+			out.Values[i] = ec._Listing_highestBid(ctx, field, obj)
+		case "isMine":
+			out.Values[i] = ec._Listing_isMine(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isHighestBidder":
+			out.Values[i] = ec._Listing_isHighestBidder(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "myBestBid":
+			out.Values[i] = ec._Listing_myBestBid(ctx, field, obj)
+		case "buyerName":
+			out.Values[i] = ec._Listing_buyerName(ctx, field, obj)
+		case "lots":
+			out.Values[i] = ec._Listing_lots(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "bids":
+			out.Values[i] = ec._Listing_bids(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var listingLotImplementors = []string{"ListingLot"}
+
+func (ec *executionContext) _ListingLot(ctx context.Context, sel ast.SelectionSet, obj *ListingLot) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, listingLotImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ListingLot")
+		case "purchaseDate":
+			out.Values[i] = ec._ListingLot_purchaseDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "quantity":
+			out.Values[i] = ec._ListingLot_quantity(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -11693,6 +14753,34 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "sell":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_sell(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createListing":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createListing(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "placeBid":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_placeBid(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closeListing":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_closeListing(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "cancelListing":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_cancelListing(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -12355,6 +15443,72 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "sellableLots":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_sellableLots(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "marketplaceListings":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_marketplaceListings(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "marketplaceListing":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_marketplaceListing(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -12363,6 +15517,70 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___schema(ctx, field)
 			})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var sellableLotImplementors = []string{"SellableLot"}
+
+func (ec *executionContext) _SellableLot(ctx context.Context, sel ast.SelectionSet, obj *SellableLot) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, sellableLotImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SellableLot")
+		case "buyLotId":
+			out.Values[i] = ec._SellableLot_buyLotId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "purchaseDate":
+			out.Values[i] = ec._SellableLot_purchaseDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "purchasePrice":
+			out.Values[i] = ec._SellableLot_purchasePrice(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "remainingQty":
+			out.Values[i] = ec._SellableLot_remainingQty(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "reservedQty":
+			out.Values[i] = ec._SellableLot_reservedQty(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "availableQty":
+			out.Values[i] = ec._SellableLot_availableQty(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -12932,7 +16150,7 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 
 // region    ***************************** type.gotpl *****************************
 
-func (ec *executionContext) marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityDay) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityDay) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12956,7 +16174,7 @@ func (ec *executionContext) marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaiz
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNActivityDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDay(ctx, sel, v[i])
+			ret[i] = ec.marshalNActivityDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDay(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12976,7 +16194,7 @@ func (ec *executionContext) marshalNActivityDay2ᚕᚖgithubᚗcomᚋAsifᚑFaiz
 	return ret
 }
 
-func (ec *executionContext) marshalNActivityDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDay(ctx context.Context, sel ast.SelectionSet, v *ActivityDay) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDay(ctx context.Context, sel ast.SelectionSet, v *ActivityDay) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12986,7 +16204,7 @@ func (ec *executionContext) marshalNActivityDay2ᚖgithubᚗcomᚋAsifᚑFaizal�
 	return ec._ActivityDay(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayDetailᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityDayDetail) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayDetailᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityDayDetail) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13010,7 +16228,7 @@ func (ec *executionContext) marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsif�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNActivityDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayDetail(ctx, sel, v[i])
+			ret[i] = ec.marshalNActivityDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayDetail(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13030,7 +16248,7 @@ func (ec *executionContext) marshalNActivityDayDetail2ᚕᚖgithubᚗcomᚋAsif�
 	return ret
 }
 
-func (ec *executionContext) marshalNActivityDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityDayDetail(ctx context.Context, sel ast.SelectionSet, v *ActivityDayDetail) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityDayDetail(ctx context.Context, sel ast.SelectionSet, v *ActivityDayDetail) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13040,7 +16258,7 @@ func (ec *executionContext) marshalNActivityDayDetail2ᚖgithubᚗcomᚋAsifᚑF
 	return ec._ActivityDayDetail(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityProductDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityProductDay) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityProductDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*ActivityProductDay) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13064,7 +16282,7 @@ func (ec *executionContext) marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsif
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNActivityProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityProductDay(ctx, sel, v[i])
+			ret[i] = ec.marshalNActivityProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityProductDay(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13084,7 +16302,7 @@ func (ec *executionContext) marshalNActivityProductDay2ᚕᚖgithubᚗcomᚋAsif
 	return ret
 }
 
-func (ec *executionContext) marshalNActivityProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐActivityProductDay(ctx context.Context, sel ast.SelectionSet, v *ActivityProductDay) graphql.Marshaler {
+func (ec *executionContext) marshalNActivityProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐActivityProductDay(ctx context.Context, sel ast.SelectionSet, v *ActivityProductDay) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13094,11 +16312,11 @@ func (ec *executionContext) marshalNActivityProductDay2ᚖgithubᚗcomᚋAsifᚑ
 	return ec._ActivityProductDay(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNAdminDashboard2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐAdminDashboard(ctx context.Context, sel ast.SelectionSet, v AdminDashboard) graphql.Marshaler {
+func (ec *executionContext) marshalNAdminDashboard2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐAdminDashboard(ctx context.Context, sel ast.SelectionSet, v AdminDashboard) graphql.Marshaler {
 	return ec._AdminDashboard(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAdminDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐAdminDashboard(ctx context.Context, sel ast.SelectionSet, v *AdminDashboard) graphql.Marshaler {
+func (ec *executionContext) marshalNAdminDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐAdminDashboard(ctx context.Context, sel ast.SelectionSet, v *AdminDashboard) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13106,6 +16324,60 @@ func (ec *executionContext) marshalNAdminDashboard2ᚖgithubᚗcomᚋAsifᚑFaiz
 		return graphql.Null
 	}
 	return ec._AdminDashboard(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNBid2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐBidᚄ(ctx context.Context, sel ast.SelectionSet, v []*Bid) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNBid2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐBid(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNBid2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐBid(ctx context.Context, sel ast.SelectionSet, v *Bid) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Bid(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNBoolean2bool(ctx context.Context, v interface{}) (bool, error) {
@@ -13123,26 +16395,31 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) unmarshalNCreateDailyPriceInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateDailyPriceInput(ctx context.Context, v interface{}) (CreateDailyPriceInput, error) {
+func (ec *executionContext) unmarshalNCreateDailyPriceInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateDailyPriceInput(ctx context.Context, v interface{}) (CreateDailyPriceInput, error) {
 	res, err := ec.unmarshalInputCreateDailyPriceInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateGradeInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateGradeInput(ctx context.Context, v interface{}) (CreateGradeInput, error) {
+func (ec *executionContext) unmarshalNCreateGradeInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateGradeInput(ctx context.Context, v interface{}) (CreateGradeInput, error) {
 	res, err := ec.unmarshalInputCreateGradeInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateProductInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐCreateProductInput(ctx context.Context, v interface{}) (CreateProductInput, error) {
+func (ec *executionContext) unmarshalNCreateListingInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateListingInput(ctx context.Context, v interface{}) (CreateListingInput, error) {
+	res, err := ec.unmarshalInputCreateListingInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNCreateProductInput2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐCreateProductInput(ctx context.Context, v interface{}) (CreateProductInput, error) {
 	res, err := ec.unmarshalInputCreateProductInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNDailyPrice2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐDailyPrice(ctx context.Context, sel ast.SelectionSet, v DailyPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNDailyPrice2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐDailyPrice(ctx context.Context, sel ast.SelectionSet, v DailyPrice) graphql.Marshaler {
 	return ec._DailyPrice(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNDailyPrice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐDailyPrice(ctx context.Context, sel ast.SelectionSet, v *DailyPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNDailyPrice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐDailyPrice(ctx context.Context, sel ast.SelectionSet, v *DailyPrice) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13182,11 +16459,11 @@ func (ec *executionContext) marshalNFloat2float64(ctx context.Context, sel ast.S
 	return graphql.WrapContextMarshaler(ctx, res)
 }
 
-func (ec *executionContext) marshalNGrade2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPrice(ctx context.Context, sel ast.SelectionSet, v GradeWithPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNGrade2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPrice(ctx context.Context, sel ast.SelectionSet, v GradeWithPrice) graphql.Marshaler {
 	return ec._Grade(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPriceᚄ(ctx context.Context, sel ast.SelectionSet, v []*GradeWithPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPriceᚄ(ctx context.Context, sel ast.SelectionSet, v []*GradeWithPrice) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13210,7 +16487,7 @@ func (ec *executionContext) marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋS
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPrice(ctx, sel, v[i])
+			ret[i] = ec.marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPrice(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13230,7 +16507,7 @@ func (ec *executionContext) marshalNGrade2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋS
 	return ret
 }
 
-func (ec *executionContext) marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐGradeWithPrice(ctx context.Context, sel ast.SelectionSet, v *GradeWithPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNGrade2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐGradeWithPrice(ctx context.Context, sel ast.SelectionSet, v *GradeWithPrice) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13270,11 +16547,145 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) marshalNMerchantActivityTrend2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantActivityTrend(ctx context.Context, sel ast.SelectionSet, v MerchantActivityTrend) graphql.Marshaler {
+func (ec *executionContext) marshalNListing2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx context.Context, sel ast.SelectionSet, v Listing) graphql.Marshaler {
+	return ec._Listing(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNListing2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingᚄ(ctx context.Context, sel ast.SelectionSet, v []*Listing) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNListing2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListing(ctx context.Context, sel ast.SelectionSet, v *Listing) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Listing(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNListingLot2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotᚄ(ctx context.Context, sel ast.SelectionSet, v []*ListingLot) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNListingLot2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLot(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNListingLot2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLot(ctx context.Context, sel ast.SelectionSet, v *ListingLot) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ListingLot(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNListingLotInput2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotInputᚄ(ctx context.Context, v interface{}) ([]*ListingLotInput, error) {
+	var vSlice []interface{}
+	if v != nil {
+		vSlice = graphql.CoerceList(v)
+	}
+	var err error
+	res := make([]*ListingLotInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNListingLotInput2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNListingLotInput2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingLotInput(ctx context.Context, v interface{}) (*ListingLotInput, error) {
+	res, err := ec.unmarshalInputListingLotInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNMerchantActivityTrend2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantActivityTrend(ctx context.Context, sel ast.SelectionSet, v MerchantActivityTrend) graphql.Marshaler {
 	return ec._MerchantActivityTrend(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNMerchantActivityTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantActivityTrend(ctx context.Context, sel ast.SelectionSet, v *MerchantActivityTrend) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantActivityTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantActivityTrend(ctx context.Context, sel ast.SelectionSet, v *MerchantActivityTrend) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13284,11 +16695,11 @@ func (ec *executionContext) marshalNMerchantActivityTrend2ᚖgithubᚗcomᚋAsif
 	return ec._MerchantActivityTrend(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMerchantDashboard2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantDashboard(ctx context.Context, sel ast.SelectionSet, v MerchantDashboard) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantDashboard2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantDashboard(ctx context.Context, sel ast.SelectionSet, v MerchantDashboard) graphql.Marshaler {
 	return ec._MerchantDashboard(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNMerchantDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantDashboard(ctx context.Context, sel ast.SelectionSet, v *MerchantDashboard) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantDashboard2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantDashboard(ctx context.Context, sel ast.SelectionSet, v *MerchantDashboard) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13298,7 +16709,7 @@ func (ec *executionContext) marshalNMerchantDashboard2ᚖgithubᚗcomᚋAsifᚑF
 	return ec._MerchantDashboard(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantHoldingᚄ(ctx context.Context, sel ast.SelectionSet, v []*MerchantHolding) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantHoldingᚄ(ctx context.Context, sel ast.SelectionSet, v []*MerchantHolding) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13322,7 +16733,7 @@ func (ec *executionContext) marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑ
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNMerchantHolding2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantHolding(ctx, sel, v[i])
+			ret[i] = ec.marshalNMerchantHolding2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantHolding(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13342,7 +16753,7 @@ func (ec *executionContext) marshalNMerchantHolding2ᚕᚖgithubᚗcomᚋAsifᚑ
 	return ret
 }
 
-func (ec *executionContext) marshalNMerchantHolding2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantHolding(ctx context.Context, sel ast.SelectionSet, v *MerchantHolding) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantHolding2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantHolding(ctx context.Context, sel ast.SelectionSet, v *MerchantHolding) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13352,7 +16763,7 @@ func (ec *executionContext) marshalNMerchantHolding2ᚖgithubᚗcomᚋAsifᚑFai
 	return ec._MerchantHolding(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantInsightᚄ(ctx context.Context, sel ast.SelectionSet, v []*MerchantInsight) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantInsightᚄ(ctx context.Context, sel ast.SelectionSet, v []*MerchantInsight) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13376,7 +16787,7 @@ func (ec *executionContext) marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑ
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNMerchantInsight2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantInsight(ctx, sel, v[i])
+			ret[i] = ec.marshalNMerchantInsight2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantInsight(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13396,7 +16807,7 @@ func (ec *executionContext) marshalNMerchantInsight2ᚕᚖgithubᚗcomᚋAsifᚑ
 	return ret
 }
 
-func (ec *executionContext) marshalNMerchantInsight2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantInsight(ctx context.Context, sel ast.SelectionSet, v *MerchantInsight) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantInsight2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantInsight(ctx context.Context, sel ast.SelectionSet, v *MerchantInsight) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13406,11 +16817,11 @@ func (ec *executionContext) marshalNMerchantInsight2ᚖgithubᚗcomᚋAsifᚑFai
 	return ec._MerchantInsight(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMerchantPnlTrend2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantPnlTrend(ctx context.Context, sel ast.SelectionSet, v MerchantPnlTrend) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantPnlTrend2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantPnlTrend(ctx context.Context, sel ast.SelectionSet, v MerchantPnlTrend) graphql.Marshaler {
 	return ec._MerchantPnlTrend(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNMerchantPnlTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantPnlTrend(ctx context.Context, sel ast.SelectionSet, v *MerchantPnlTrend) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantPnlTrend2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantPnlTrend(ctx context.Context, sel ast.SelectionSet, v *MerchantPnlTrend) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13420,7 +16831,7 @@ func (ec *executionContext) marshalNMerchantPnlTrend2ᚖgithubᚗcomᚋAsifᚑFa
 	return ec._MerchantPnlTrend(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMerchantSummary2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐMerchantSummary(ctx context.Context, sel ast.SelectionSet, v *MerchantSummary) graphql.Marshaler {
+func (ec *executionContext) marshalNMerchantSummary2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐMerchantSummary(ctx context.Context, sel ast.SelectionSet, v *MerchantSummary) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13430,7 +16841,7 @@ func (ec *executionContext) marshalNMerchantSummary2ᚖgithubᚗcomᚋAsifᚑFai
 	return ec._MerchantSummary(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLDayDetailᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLDayDetail) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLDayDetailᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLDayDetail) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13454,7 +16865,7 @@ func (ec *executionContext) marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFai
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPnLDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLDayDetail(ctx, sel, v[i])
+			ret[i] = ec.marshalNPnLDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLDayDetail(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13474,7 +16885,7 @@ func (ec *executionContext) marshalNPnLDayDetail2ᚕᚖgithubᚗcomᚋAsifᚑFai
 	return ret
 }
 
-func (ec *executionContext) marshalNPnLDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLDayDetail(ctx context.Context, sel ast.SelectionSet, v *PnLDayDetail) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLDayDetail(ctx context.Context, sel ast.SelectionSet, v *PnLDayDetail) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13484,7 +16895,7 @@ func (ec *executionContext) marshalNPnLDayDetail2ᚖgithubᚗcomᚋAsifᚑFaizal
 	return ec._PnLDayDetail(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLPointᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLPoint) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLPointᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLPoint) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13508,7 +16919,7 @@ func (ec *executionContext) marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizal�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPnLPoint2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLPoint(ctx, sel, v[i])
+			ret[i] = ec.marshalNPnLPoint2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLPoint(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13528,7 +16939,7 @@ func (ec *executionContext) marshalNPnLPoint2ᚕᚖgithubᚗcomᚋAsifᚑFaizal�
 	return ret
 }
 
-func (ec *executionContext) marshalNPnLPoint2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLPoint(ctx context.Context, sel ast.SelectionSet, v *PnLPoint) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLPoint2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLPoint(ctx context.Context, sel ast.SelectionSet, v *PnLPoint) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13538,7 +16949,7 @@ func (ec *executionContext) marshalNPnLPoint2ᚖgithubᚗcomᚋAsifᚑFaizalᚋS
 	return ec._PnLPoint(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLProductDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLProductDay) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLProductDayᚄ(ctx context.Context, sel ast.SelectionSet, v []*PnLProductDay) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13562,7 +16973,7 @@ func (ec *executionContext) marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFa
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPnLProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLProductDay(ctx, sel, v[i])
+			ret[i] = ec.marshalNPnLProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLProductDay(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13582,7 +16993,7 @@ func (ec *executionContext) marshalNPnLProductDay2ᚕᚖgithubᚗcomᚋAsifᚑFa
 	return ret
 }
 
-func (ec *executionContext) marshalNPnLProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPnLProductDay(ctx context.Context, sel ast.SelectionSet, v *PnLProductDay) graphql.Marshaler {
+func (ec *executionContext) marshalNPnLProductDay2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPnLProductDay(ctx context.Context, sel ast.SelectionSet, v *PnLProductDay) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13592,7 +17003,7 @@ func (ec *executionContext) marshalNPnLProductDay2ᚖgithubᚗcomᚋAsifᚑFaiza
 	return ec._PnLProductDay(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPortfolioSliceᚄ(ctx context.Context, sel ast.SelectionSet, v []*PortfolioSlice) graphql.Marshaler {
+func (ec *executionContext) marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPortfolioSliceᚄ(ctx context.Context, sel ast.SelectionSet, v []*PortfolioSlice) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13616,7 +17027,7 @@ func (ec *executionContext) marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑF
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPortfolioSlice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPortfolioSlice(ctx, sel, v[i])
+			ret[i] = ec.marshalNPortfolioSlice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPortfolioSlice(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13636,7 +17047,7 @@ func (ec *executionContext) marshalNPortfolioSlice2ᚕᚖgithubᚗcomᚋAsifᚑF
 	return ret
 }
 
-func (ec *executionContext) marshalNPortfolioSlice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPortfolioSlice(ctx context.Context, sel ast.SelectionSet, v *PortfolioSlice) graphql.Marshaler {
+func (ec *executionContext) marshalNPortfolioSlice2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPortfolioSlice(ctx context.Context, sel ast.SelectionSet, v *PortfolioSlice) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13646,11 +17057,11 @@ func (ec *executionContext) marshalNPortfolioSlice2ᚖgithubᚗcomᚋAsifᚑFaiz
 	return ec._PortfolioSlice(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPositionView2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionView(ctx context.Context, sel ast.SelectionSet, v PositionView) graphql.Marshaler {
+func (ec *executionContext) marshalNPositionView2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionView(ctx context.Context, sel ast.SelectionSet, v PositionView) graphql.Marshaler {
 	return ec._PositionView(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionViewᚄ(ctx context.Context, sel ast.SelectionSet, v []*PositionView) graphql.Marshaler {
+func (ec *executionContext) marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionViewᚄ(ctx context.Context, sel ast.SelectionSet, v []*PositionView) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13674,7 +17085,7 @@ func (ec *executionContext) marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFai
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionView(ctx, sel, v[i])
+			ret[i] = ec.marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionView(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13694,7 +17105,7 @@ func (ec *executionContext) marshalNPositionView2ᚕᚖgithubᚗcomᚋAsifᚑFai
 	return ret
 }
 
-func (ec *executionContext) marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPositionView(ctx context.Context, sel ast.SelectionSet, v *PositionView) graphql.Marshaler {
+func (ec *executionContext) marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPositionView(ctx context.Context, sel ast.SelectionSet, v *PositionView) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13704,7 +17115,7 @@ func (ec *executionContext) marshalNPositionView2ᚖgithubᚗcomᚋAsifᚑFaizal
 	return ec._PositionView(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPriceMoverᚄ(ctx context.Context, sel ast.SelectionSet, v []*PriceMover) graphql.Marshaler {
+func (ec *executionContext) marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPriceMoverᚄ(ctx context.Context, sel ast.SelectionSet, v []*PriceMover) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13728,7 +17139,7 @@ func (ec *executionContext) marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaiza
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNPriceMover2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPriceMover(ctx, sel, v[i])
+			ret[i] = ec.marshalNPriceMover2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPriceMover(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13748,7 +17159,7 @@ func (ec *executionContext) marshalNPriceMover2ᚕᚖgithubᚗcomᚋAsifᚑFaiza
 	return ret
 }
 
-func (ec *executionContext) marshalNPriceMover2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐPriceMover(ctx context.Context, sel ast.SelectionSet, v *PriceMover) graphql.Marshaler {
+func (ec *executionContext) marshalNPriceMover2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐPriceMover(ctx context.Context, sel ast.SelectionSet, v *PriceMover) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13758,11 +17169,11 @@ func (ec *executionContext) marshalNPriceMover2ᚖgithubᚗcomᚋAsifᚑFaizal�
 	return ec._PriceMover(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNProduct2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPrice(ctx context.Context, sel ast.SelectionSet, v ProductWithGradesAndPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPrice(ctx context.Context, sel ast.SelectionSet, v ProductWithGradesAndPrice) graphql.Marshaler {
 	return ec._Product(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPriceᚄ(ctx context.Context, sel ast.SelectionSet, v []*ProductWithGradesAndPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPriceᚄ(ctx context.Context, sel ast.SelectionSet, v []*ProductWithGradesAndPrice) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13786,7 +17197,7 @@ func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizal�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPrice(ctx, sel, v[i])
+			ret[i] = ec.marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPrice(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13806,7 +17217,7 @@ func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizal�
 	return ret
 }
 
-func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐProductWithGradesAndPrice(ctx context.Context, sel ast.SelectionSet, v *ProductWithGradesAndPrice) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐProductWithGradesAndPrice(ctx context.Context, sel ast.SelectionSet, v *ProductWithGradesAndPrice) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13814,6 +17225,60 @@ func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSp
 		return graphql.Null
 	}
 	return ec._Product(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSellableLot2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐSellableLotᚄ(ctx context.Context, sel ast.SelectionSet, v []*SellableLot) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSellableLot2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐSellableLot(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSellableLot2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐSellableLot(ctx context.Context, sel ast.SelectionSet, v *SellableLot) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SellableLot(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v interface{}) (string, error) {
@@ -13831,7 +17296,7 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	return res
 }
 
-func (ec *executionContext) marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTopProductᚄ(ctx context.Context, sel ast.SelectionSet, v []*TopProduct) graphql.Marshaler {
+func (ec *executionContext) marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTopProductᚄ(ctx context.Context, sel ast.SelectionSet, v []*TopProduct) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13855,7 +17320,7 @@ func (ec *executionContext) marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaiza
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTopProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTopProduct(ctx, sel, v[i])
+			ret[i] = ec.marshalNTopProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTopProduct(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13875,7 +17340,7 @@ func (ec *executionContext) marshalNTopProduct2ᚕᚖgithubᚗcomᚋAsifᚑFaiza
 	return ret
 }
 
-func (ec *executionContext) marshalNTopProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTopProduct(ctx context.Context, sel ast.SelectionSet, v *TopProduct) graphql.Marshaler {
+func (ec *executionContext) marshalNTopProduct2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTopProduct(ctx context.Context, sel ast.SelectionSet, v *TopProduct) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13885,11 +17350,11 @@ func (ec *executionContext) marshalNTopProduct2ᚖgithubᚗcomᚋAsifᚑFaizal�
 	return ec._TopProduct(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNTransaction2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransaction(ctx context.Context, sel ast.SelectionSet, v Transaction) graphql.Marshaler {
+func (ec *executionContext) marshalNTransaction2githubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransaction(ctx context.Context, sel ast.SelectionSet, v Transaction) graphql.Marshaler {
 	return ec._Transaction(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransactionᚄ(ctx context.Context, sel ast.SelectionSet, v []*Transaction) graphql.Marshaler {
+func (ec *executionContext) marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransactionᚄ(ctx context.Context, sel ast.SelectionSet, v []*Transaction) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -13913,7 +17378,7 @@ func (ec *executionContext) marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaiz
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransaction(ctx, sel, v[i])
+			ret[i] = ec.marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransaction(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13933,7 +17398,7 @@ func (ec *executionContext) marshalNTransaction2ᚕᚖgithubᚗcomᚋAsifᚑFaiz
 	return ret
 }
 
-func (ec *executionContext) marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgraphqlᚐTransaction(ctx context.Context, sel ast.SelectionSet, v *Transaction) graphql.Marshaler {
+func (ec *executionContext) marshalNTransaction2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐTransaction(ctx context.Context, sel ast.SelectionSet, v *Transaction) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -14222,6 +17687,22 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
+func (ec *executionContext) unmarshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx context.Context, v interface{}) (*decimal.Decimal, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := UnmarshalDecimal(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalODecimal2ᚖgithubᚗcomᚋshopspringᚋdecimalᚐDecimal(ctx context.Context, sel ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := MarshalDecimal(*v)
+	return res
+}
+
 func (ec *executionContext) unmarshalOID2ᚖstring(ctx context.Context, v interface{}) (*string, error) {
 	if v == nil {
 		return nil, nil
@@ -14252,6 +17733,22 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	}
 	res := graphql.MarshalInt(*v)
 	return res
+}
+
+func (ec *executionContext) unmarshalOListingScope2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingScope(ctx context.Context, v interface{}) (*ListingScope, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(ListingScope)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOListingScope2ᚖgithubᚗcomᚋAsifᚑFaizalᚋSpiceLedgerᚑBackendᚋgatewayᚋgraphqlᚐListingScope(ctx context.Context, sel ast.SelectionSet, v *ListingScope) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v interface{}) (*string, error) {

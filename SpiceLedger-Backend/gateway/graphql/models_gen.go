@@ -3,6 +3,10 @@
 package graphql
 
 import (
+	"fmt"
+	"io"
+	"strconv"
+
 	"github.com/shopspring/decimal"
 )
 
@@ -42,6 +46,15 @@ type AdminDashboard struct {
 	TopProducts        []*TopProduct   `json:"topProducts"`
 }
 
+type Bid struct {
+	ID        string          `json:"id"`
+	Price     decimal.Decimal `json:"price"`
+	CreatedAt string          `json:"createdAt"`
+	IsMine    bool            `json:"isMine"`
+	// Only the seller receives this.
+	BidderName *string `json:"bidderName,omitempty"`
+}
+
 type CreateDailyPriceInput struct {
 	ID        string  `json:"id"`
 	ProductID string  `json:"productId"`
@@ -59,6 +72,15 @@ type CreateGradeInput struct {
 	Status      *string `json:"status,omitempty"`
 }
 
+type CreateListingInput struct {
+	SpiceGradeID string             `json:"spiceGradeId"`
+	Lots         []*ListingLotInput `json:"lots"`
+	MinPrice     *decimal.Decimal   `json:"minPrice,omitempty"`
+	// RFC 3339 with a time zone. Leave out to keep the listing open until it is closed by hand.
+	ExpiresAt      *string `json:"expiresAt,omitempty"`
+	IdempotencyKey *string `json:"idempotencyKey,omitempty"`
+}
+
 type CreateProductInput struct {
 	ID          string  `json:"id"`
 	Name        string  `json:"name"`
@@ -74,6 +96,48 @@ type DailyPrice struct {
 	Price     float64 `json:"price"`
 	Date      string  `json:"date"`
 	Time      string  `json:"time"`
+}
+
+// One grade offered as a whole to a single winner. Prices are per kg. Times are
+// RFC 3339 in UTC. The seller's purchase price is never included.
+type Listing struct {
+	ID           string           `json:"id"`
+	SpiceGradeID string           `json:"spiceGradeId"`
+	ProductID    string           `json:"productId"`
+	ProductName  string           `json:"productName"`
+	GradeName    string           `json:"gradeName"`
+	SellerName   string           `json:"sellerName"`
+	SellerCity   string           `json:"sellerCity"`
+	Quantity     decimal.Decimal  `json:"quantity"`
+	MinPrice     *decimal.Decimal `json:"minPrice,omitempty"`
+	// open, sold, cancelled or expired
+	Status string `json:"status"`
+	// True once expiresAt has passed, even before the sale is booked.
+	Ended           bool             `json:"ended"`
+	ExpiresAt       *string          `json:"expiresAt,omitempty"`
+	CreatedAt       string           `json:"createdAt"`
+	ClosedAt        *string          `json:"closedAt,omitempty"`
+	BidCount        int              `json:"bidCount"`
+	HighestBid      *decimal.Decimal `json:"highestBid,omitempty"`
+	IsMine          bool             `json:"isMine"`
+	IsHighestBidder bool             `json:"isHighestBidder"`
+	MyBestBid       *decimal.Decimal `json:"myBestBid,omitempty"`
+	// The highest bidder. Only the seller receives this.
+	BuyerName *string       `json:"buyerName,omitempty"`
+	Lots      []*ListingLot `json:"lots"`
+	// Highest first. Filled by marketplaceListing and the mutations, empty in marketplaceListings.
+	Bids []*Bid `json:"bids"`
+}
+
+// The part of a listing that was bought on one date.
+type ListingLot struct {
+	PurchaseDate string          `json:"purchaseDate"`
+	Quantity     decimal.Decimal `json:"quantity"`
+}
+
+type ListingLotInput struct {
+	BuyLotID string          `json:"buyLotId"`
+	Quantity decimal.Decimal `json:"quantity"`
 }
 
 type MerchantActivityTrend struct {
@@ -179,7 +243,63 @@ type PriceMover struct {
 type Query struct {
 }
 
+// An open purchase lot of the signed-in merchant, used to pick stock to list.
+type SellableLot struct {
+	BuyLotID      string          `json:"buyLotId"`
+	PurchaseDate  string          `json:"purchaseDate"`
+	PurchasePrice decimal.Decimal `json:"purchasePrice"`
+	RemainingQty  decimal.Decimal `json:"remainingQty"`
+	ReservedQty   decimal.Decimal `json:"reservedQty"`
+	AvailableQty  decimal.Decimal `json:"availableQty"`
+}
+
 type TopProduct struct {
 	Name   string          `json:"name"`
 	Volume decimal.Decimal `json:"volume"`
+}
+
+type ListingScope string
+
+const (
+	// Open listings from other merchants
+	ListingScopeOpen ListingScope = "OPEN"
+	// Listings the merchant created
+	ListingScopeMine ListingScope = "MINE"
+	// Listings the merchant has bid on
+	ListingScopeBids ListingScope = "BIDS"
+)
+
+var AllListingScope = []ListingScope{
+	ListingScopeOpen,
+	ListingScopeMine,
+	ListingScopeBids,
+}
+
+func (e ListingScope) IsValid() bool {
+	switch e {
+	case ListingScopeOpen, ListingScopeMine, ListingScopeBids:
+		return true
+	}
+	return false
+}
+
+func (e ListingScope) String() string {
+	return string(e)
+}
+
+func (e *ListingScope) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ListingScope(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ListingScope", str)
+	}
+	return nil
+}
+
+func (e ListingScope) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }

@@ -30,6 +30,8 @@ type Repository interface {
 	GetOpenBuyLots(ctx context.Context, userID string, spiceGradeID string) ([]*BuyLot, error)
 	DeductBuyLotQty(ctx context.Context, lotID string, deductQty decimal.Decimal) error
 
+	MarketplaceRepository
+
 	InsertSellAllocation(ctx context.Context, alloc *SellAllocation) error
 
 	// LockPosition locks the aggregate row. sql.ErrNoRows means the user has
@@ -239,7 +241,7 @@ func (r *MysqlRepository) GetOpenBuyLots(ctx context.Context, userID string, spi
 	}
 	start := time.Now()
 	// trade_date, id is the FIFO order and the row-lock order.
-	query := `SELECT id, transaction_id, user_id, spice_grade_id, original_qty, remaining_qty, price, trade_date, created_at
+	query := `SELECT id, transaction_id, user_id, spice_grade_id, original_qty, remaining_qty, reserved_qty, price, trade_date, created_at
 	          FROM buy_lots
 	          WHERE user_id = ? AND spice_grade_id = ? AND remaining_qty > 0
 	          ORDER BY trade_date ASC, id ASC
@@ -270,7 +272,7 @@ func (r *MysqlRepository) DeductBuyLotQty(ctx context.Context, lotID string, ded
 		return err
 	}
 	start := time.Now()
-	query := `UPDATE buy_lots SET remaining_qty = remaining_qty - ? WHERE id = ? AND remaining_qty >= ?`
+	query := `UPDATE buy_lots SET remaining_qty = remaining_qty - ? WHERE id = ? AND remaining_qty - reserved_qty >= ?`
 	res, err := r.dbFromContext(ctx).ExecContext(ctx, query, deductQty, lotID, deductQty)
 	r.logQuery("DeductBuyLotQty", query, start, err)
 	if err != nil {
@@ -456,7 +458,7 @@ func scanTransaction(sc scanner) (*Transaction, error) {
 func scanBuyLot(sc scanner) (*BuyLot, error) {
 	lot := &BuyLot{}
 	if err := sc.Scan(&lot.ID, &lot.TransactionID, &lot.UserID, &lot.SpiceGradeID,
-		&lot.OriginalQty, &lot.RemainingQty, &lot.Price, &lot.TradeDate, &lot.CreatedAt); err != nil {
+		&lot.OriginalQty, &lot.RemainingQty, &lot.ReservedQty, &lot.Price, &lot.TradeDate, &lot.CreatedAt); err != nil {
 		return nil, err
 	}
 	return lot, nil
