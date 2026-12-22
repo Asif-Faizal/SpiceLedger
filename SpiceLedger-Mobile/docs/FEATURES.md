@@ -107,12 +107,13 @@ Displays from `AdminDashboardBloc`:
 
 ## Merchant (`features/merchant/`)
 
-Shell: **`MerchantBucketView`** — bottom nav with 3 tabs.
+Shell: **`MerchantBucketView`** — bottom nav with 4 tabs. A tab reloads when it is opened.
 
 | Tab | Screen | Status | API |
 |-----|--------|--------|-----|
 | Dashboard | `MerchantDashboardPage` | Placeholder | — |
 | Inventory | `MerchantInventoryPage` | Placeholder | — |
+| Marketplace | `MarketplacePage` | Wired | See [Marketplace](#marketplace-featuresmarketplace) |
 | Transactions | `MerchantTransactionsPage` | Placeholder | — |
 
 ### Merchant profile & details (wired)
@@ -134,6 +135,18 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | Inventory | `getPositions`, position P&L fields |
 | Transactions | `listTransactions`, `listGradeTransactions` |
 | Buy / Sell actions | `buy`, `sell` mutations |
+
+---
+
+## Marketplace (`features/marketplace/`)
+
+| Screen | What it does | API |
+|--------|--------------|-----|
+| `MarketplacePage` | Browse, My listings, My bids | `marketplaceListings` |
+| `CreateListingPage` | Pick a held grade, one or more purchases with quantities, an optional minimum bid and end time | `sellableLots`, `createListing` |
+| `ListingDetailPage` | Stock per purchase date, bids, bid form; the seller closes or withdraws. Reloads every 10 seconds | `marketplaceListing`, `placeBid`, `closeListing`, `cancelListing` |
+
+Stock can only be listed if the merchant holds it. The app has no screen to record a purchase yet, so stock enters through the backend `buy` mutation or by winning a listing.
 
 ---
 
@@ -159,6 +172,7 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | View positions | — | Planned |
 | Buy / sell spices | — | Planned |
 | Transaction history | — | Planned |
+| Marketplace: list, bid, close | — | ✓ |
 
 ---
 

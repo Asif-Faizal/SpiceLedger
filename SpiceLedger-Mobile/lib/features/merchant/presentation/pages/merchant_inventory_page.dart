@@ -8,6 +8,7 @@ import '../bloc/inventory/merchant_inventory_bloc.dart';
 import '../bloc/inventory/merchant_inventory_event.dart';
 import '../bloc/inventory/merchant_inventory_state.dart';
 import '../widgets/merchant_market_widgets.dart';
+import '../widgets/refresh_on_tab_selected.dart';
 
 class MerchantInventoryPage extends StatelessWidget {
   const MerchantInventoryPage({super.key});
@@ -17,7 +18,15 @@ class MerchantInventoryPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<MerchantInventoryBloc>()
         ..add(const MerchantInventoryEvent.fetch()),
-      child: const _MerchantInventoryView(),
+      child: Builder(
+        builder: (context) => RefreshOnTabSelected(
+          index: 1,
+          onSelected: () => context.read<MerchantInventoryBloc>().add(
+            const MerchantInventoryEvent.fetch(),
+          ),
+          child: const _MerchantInventoryView(),
+        ),
+      ),
     );
   }
 }

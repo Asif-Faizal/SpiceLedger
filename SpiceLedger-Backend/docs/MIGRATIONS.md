@@ -26,6 +26,9 @@ Each migration SQL file should insert a row into `schema_migrations` in its `-- 
 | 7 | `00007_financial_precision.sql` | Widens quantity and price to `DECIMAL(18,4)` and derived amounts to `DECIMAL(38,8)` |
 | 8 | `00008_inventory_constraints.sql` | FIFO foreign keys, one lot per buy, one allocation per sell lot, remaining quantity cannot exceed original |
 | 9 | `00009_idempotency_keys.sql` | Per-user idempotency keys for BUY and SELL |
+| 11 | `00011_marketplace.sql` | `reserved_qty` on `buy_lots`, plus `market_listings`, `market_listing_lots`, `market_bids` |
+
+Version 10 is used by a branch that is not merged yet. The migrate command allows missing versions, so 10 is still applied on a database that already has 11.
 
 ---
 
