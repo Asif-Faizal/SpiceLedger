@@ -4,6 +4,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/components/buttons.dart';
 import '../../../../core/theme/components/snackbars.dart';
+import '../../../../core/utils/trade_format.dart';
 import '../../domain/entities/listing_entity.dart';
 import '../cubit/listing_detail_cubit.dart';
 import '../widgets/listing_widgets.dart';
@@ -37,7 +38,7 @@ class ListingDetailView extends StatelessWidget {
           if (listing == null) {
             return state.loadError == null
                 ? const Center(child: CircularProgressIndicator())
-                : CenteredMessage(state.loadError!, onRetry: cubit.refresh);
+                : CenteredMessage(state.loadError!, onAction: cubit.refresh);
           }
           return RefreshIndicator(
             onRefresh: cubit.refresh,

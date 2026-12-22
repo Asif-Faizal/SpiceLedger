@@ -6,6 +6,7 @@ import '../../domain/entities/catalog_entity.dart';
 import '../../domain/entities/merchant_dashboard_entity.dart';
 import '../../domain/entities/merchant_entity.dart';
 import '../../domain/entities/merchant_position_entity.dart';
+import '../../domain/entities/new_purchase_entity.dart';
 import '../../domain/repositories/merchant_repository.dart';
 import '../datasources/merchant_remote_data_source.dart';
 import '../models/catalog_product_model.dart';
@@ -18,6 +19,18 @@ class MerchantRepositoryImpl implements MerchantRepository {
   final MerchantRemoteDataSource remoteDataSource;
 
   MerchantRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<Either<Failure, Unit>> recordPurchase(
+    NewPurchaseEntity purchase,
+  ) async {
+    try {
+      await remoteDataSource.recordPurchase(purchase);
+      return const Right(unit);
+    } catch (e) {
+      return Left(ErrorHandler.handle(e));
+    }
+  }
 
   @override
   Future<Either<Failure, MerchantEntity?>> getMerchantDetails() async {

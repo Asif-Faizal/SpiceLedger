@@ -1,11 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:graphql_flutter/graphql_flutter.dart' hide ErrorHandler;
 import 'package:injectable/injectable.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/json/decimal_converter.dart';
 import '../../../../core/network/error_handler.dart';
 import '../../../../core/network/models/api_response.dart';
 import '../../domain/entities/merchant_dashboard_entity.dart';
+import '../../domain/entities/new_purchase_entity.dart';
 import '../models/catalog_product_model.dart';
 import '../models/merchant_dashboard_model.dart';
 import '../models/merchant_model.dart';
@@ -18,6 +20,7 @@ abstract class MerchantRemoteDataSource {
   Future<MerchantPnlTrendEntity> getPnlTrend({int days});
   Future<MerchantActivityTrendEntity> getActivityTrend({int days});
   Future<List<MerchantProductModel>> getProducts({String? date, String? search});
+  Future<void> recordPurchase(NewPurchaseEntity purchase);
   Future<List<MerchantPositionModel>> getPositions();
   Future<MerchantPositionModel> getGradePosition(String spiceGradeId);
   Future<List<MerchantTransactionModel>> listTransactions({
@@ -384,6 +387,47 @@ class MerchantRemoteDataSourceImpl implements MerchantRemoteDataSource {
     return data
         .map((e) => MerchantProductModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+  }
+
+  @override
+  Future<void> recordPurchase(NewPurchaseEntity purchase) async {
+    const String mutation = r'''
+      mutation Buy(
+        $gradeId: ID!
+        $quantity: Decimal!
+        $price: Decimal!
+        $tradeDate: String
+        $idempotencyKey: String
+      ) {
+        buy(
+          spiceGradeId: $gradeId
+          quantity: $quantity
+          price: $price
+          tradeDate: $tradeDate
+          idempotencyKey: $idempotencyKey
+        ) {
+          id
+        }
+      }
+    ''';
+
+    final result = await _graphQLClient.mutate(
+      MutationOptions(
+        document: gql(mutation),
+        variables: {
+          'gradeId': purchase.spiceGradeId,
+          'quantity': purchase.quantity,
+          'price': purchase.pricePerKg,
+          'tradeDate': DateFormat('yyyy-MM-dd').format(purchase.date),
+          'idempotencyKey': purchase.idempotencyKey,
+        },
+        fetchPolicy: FetchPolicy.noCache,
+      ),
+    );
+
+    if (result.hasException) {
+      throw ErrorHandler.handle(result.exception!);
+    }
   }
 
   @override

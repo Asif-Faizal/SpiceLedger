@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/trade_format.dart';
 import '../../domain/entities/listing_entity.dart';
 import 'marketplace_format.dart';
 
@@ -176,9 +177,15 @@ class PriceLine extends StatelessWidget {
 /// Keeps short content pull-to-refreshable.
 class CenteredMessage extends StatelessWidget {
   final String message;
-  final VoidCallback? onRetry;
+  final VoidCallback? onAction;
+  final String actionLabel;
 
-  const CenteredMessage(this.message, {super.key, this.onRetry});
+  const CenteredMessage(
+    this.message, {
+    super.key,
+    this.onAction,
+    this.actionLabel = 'Try again',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -187,12 +194,9 @@ class CenteredMessage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(32, 120, 32, 32),
       children: [
         Text(message, textAlign: TextAlign.center),
-        if (onRetry != null)
+        if (onAction != null)
           Center(
-            child: TextButton(
-              onPressed: onRetry,
-              child: const Text('Try again'),
-            ),
+            child: TextButton(onPressed: onAction, child: Text(actionLabel)),
           ),
       ],
     );

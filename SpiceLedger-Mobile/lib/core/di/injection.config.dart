@@ -91,6 +91,8 @@ import '../../features/merchant/presentation/bloc/transactions/merchant_transact
     as _i472;
 import '../../features/merchant/presentation/cubit/merchant_navigation_cubit.dart'
     as _i461;
+import '../../features/merchant/presentation/cubit/record_purchase_cubit.dart'
+    as _i559;
 import '../../features/onboarding/presentation/bloc/onboarding_cubit.dart'
     as _i153;
 import '../../features/onboarding/presentation/bloc/splash_cubit.dart' as _i128;
@@ -281,6 +283,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i214.GetMerchantPositionsUseCase>(
       () => _i214.GetMerchantPositionsUseCase(gh<_i90.MerchantRepository>()),
     );
+    gh.factory<_i214.RecordPurchaseUseCase>(
+      () => _i214.RecordPurchaseUseCase(gh<_i90.MerchantRepository>()),
+    );
     gh.factory<_i214.GetMerchantGradePositionUseCase>(
       () =>
           _i214.GetMerchantGradePositionUseCase(gh<_i90.MerchantRepository>()),
@@ -296,6 +301,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i210.RegisterBloc>(
       () => _i210.RegisterBloc(gh<_i941.RegisterUseCase>()),
+    );
+    gh.factory<_i559.RecordPurchaseCubit>(
+      () => _i559.RecordPurchaseCubit(
+        gh<_i214.GetMerchantProductsUseCase>(),
+        gh<_i214.RecordPurchaseUseCase>(),
+      ),
     );
     gh.factory<_i909.MerchantPositionsBloc>(
       () =>

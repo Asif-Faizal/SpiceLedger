@@ -4,6 +4,7 @@ import 'package:spice_ledger/features/marketplace/domain/entities/listing_entity
 import 'package:spice_ledger/features/marketplace/domain/repositories/marketplace_repository.dart';
 import 'package:spice_ledger/features/merchant/domain/entities/catalog_entity.dart';
 import 'package:spice_ledger/features/merchant/domain/entities/merchant_position_entity.dart';
+import 'package:spice_ledger/features/merchant/domain/entities/new_purchase_entity.dart';
 import 'package:spice_ledger/features/merchant/domain/repositories/merchant_repository.dart';
 
 ListingEntity listing({
@@ -107,6 +108,17 @@ class FakeMarketplaceRepository implements MarketplaceRepository {
 }
 
 class FakeMerchantRepository implements MerchantRepository {
+  final purchases = <NewPurchaseEntity>[];
+  Failure? purchaseFailure;
+
+  @override
+  Future<Either<Failure, Unit>> recordPurchase(
+    NewPurchaseEntity purchase,
+  ) async {
+    purchases.add(purchase);
+    return purchaseFailure == null ? const Right(unit) : Left(purchaseFailure!);
+  }
+
   @override
   Future<Either<Failure, List<MerchantProductEntity>>> getProducts({
     String? date,

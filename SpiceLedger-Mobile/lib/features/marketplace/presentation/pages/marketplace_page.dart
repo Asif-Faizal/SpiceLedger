@@ -87,6 +87,7 @@ class _MarketplacePageState extends State<MarketplacePage>
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'list-stock',
         onPressed: _create,
         backgroundColor: AppColors.blueAccent,
         foregroundColor: AppColors.white,
@@ -144,7 +145,7 @@ class _ListingsTab extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: cubit.refresh,
           child: listings == null
-              ? CenteredMessage(state.error!, onRetry: cubit.refresh)
+              ? CenteredMessage(state.error!, onAction: cubit.refresh)
               : listings.isEmpty
               ? CenteredMessage(emptyMessage)
               : ListView.separated(

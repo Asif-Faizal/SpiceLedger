@@ -116,6 +116,10 @@ Shell: **`MerchantBucketView`** — bottom nav with 4 tabs. A tab reloads when i
 | Marketplace | `MarketplacePage` | Wired | See [Marketplace](#marketplace-featuresmarketplace) |
 | Transactions | `MerchantTransactionsPage` | Placeholder | — |
 
+### Recording a purchase (wired)
+
+`RecordPurchasePage`, opened with **Add purchase** on the Inventory tab. Takes a grade, date (today or earlier), quantity and price per kg, and calls the GraphQL `buy` mutation. Resending the same purchase after a lost response does not record it twice.
+
 ### Merchant profile & details (wired)
 
 | Screen | Status | API |
@@ -134,7 +138,7 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | Dashboard | `getPositions`, `getGradePosition` |
 | Inventory | `getPositions`, position P&L fields |
 | Transactions | `listTransactions`, `listGradeTransactions` |
-| Buy / Sell actions | `buy`, `sell` mutations |
+| Sell action | `sell` mutation |
 
 ---
 
@@ -146,7 +150,7 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | `CreateListingPage` | Pick a held grade, one or more purchases with quantities, an optional minimum bid and end time | `sellableLots`, `createListing` |
 | `ListingDetailPage` | Stock per purchase date, bids, bid form; the seller closes or withdraws. Reloads every 10 seconds | `marketplaceListing`, `placeBid`, `closeListing`, `cancelListing` |
 
-Stock can only be listed if the merchant holds it. The app has no screen to record a purchase yet, so stock enters through the backend `buy` mutation or by winning a listing.
+Stock can only be listed if the merchant holds it. A merchant without stock gets a button to record a purchase.
 
 ---
 
@@ -170,7 +174,8 @@ Stock can only be listed if the merchant holds it. The app has no screen to reco
 | Manage products / grades / prices | ✓ | — |
 | Merchant address details | — | ✓ |
 | View positions | — | Planned |
-| Buy / sell spices | — | Planned |
+| Record a purchase | — | ✓ |
+| Record a sale outside the marketplace | — | Planned |
 | Transaction history | — | Planned |
 | Marketplace: list, bid, close | — | ✓ |
 
@@ -198,6 +203,7 @@ lib/features/
     ├── merchant_bucket_view.dart  ← merchant home
     ├── merchant_dashboard_page.dart
     ├── merchant_inventory_page.dart
+    ├── record_purchase_page.dart
     ├── merchant_transactions_page.dart
     ├── merchant_profile_page.dart
     └── merchant_details_page.dart

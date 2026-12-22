@@ -5,6 +5,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/components/buttons.dart';
 import '../../../../core/theme/components/snackbars.dart';
 import '../../../../core/widgets/searchable_dropdown.dart';
+import '../../../../core/utils/trade_format.dart';
+import '../../../merchant/presentation/pages/record_purchase_page.dart';
 import '../../domain/entities/listing_entity.dart';
 import '../cubit/create_listing_cubit.dart';
 import '../widgets/listing_widgets.dart';
@@ -155,11 +157,19 @@ class _CreateListingViewState extends State<CreateListingView> {
           if (grades == null) {
             return state.error == null
                 ? const Center(child: CircularProgressIndicator())
-                : CenteredMessage(state.error!, onRetry: cubit.load);
+                : CenteredMessage(state.error!, onAction: cubit.load);
           }
           if (grades.isEmpty) {
-            return const CenteredMessage(
-              'You have no stock to list. Stock you buy appears here.',
+            return CenteredMessage(
+              'You have no stock to list yet.',
+              actionLabel: 'Add a purchase',
+              onAction: () async {
+                final added = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RecordPurchasePage()),
+                );
+                if (added == true) await cubit.load();
+              },
             );
           }
           return ListView(
