@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../entities/catalog_entity.dart';
 import '../entities/merchant_dashboard_entity.dart';
 import '../entities/merchant_position_entity.dart';
+import '../entities/new_purchase_entity.dart';
 import '../repositories/merchant_repository.dart';
 
 @injectable
@@ -28,6 +29,17 @@ class GetMerchantPositionsUseCase {
 
   Future<Either<Failure, List<MerchantPositionEntity>>> call() async {
     return repository.getPositions();
+  }
+}
+
+@injectable
+class RecordPurchaseUseCase {
+  final MerchantRepository repository;
+
+  RecordPurchaseUseCase(this.repository);
+
+  Future<Either<Failure, Unit>> call(NewPurchaseEntity purchase) {
+    return repository.recordPurchase(purchase);
   }
 }
 

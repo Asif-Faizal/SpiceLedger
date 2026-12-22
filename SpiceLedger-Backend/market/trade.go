@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/Asif-Faizal/SpiceLedger-Backend/market/money"
@@ -44,7 +45,7 @@ func (s *MarketService) Buy(ctx context.Context, req TradeRequest) (*Transaction
 	if err := normalizeTrade(&req); err != nil {
 		return nil, err
 	}
-	return s.withRetry(ctx, "BUY", func() (*Transaction, error) {
+	return withRetry(ctx, s, "BUY", func() (*Transaction, error) {
 		return s.buyOnce(ctx, req)
 	})
 }
@@ -53,17 +54,17 @@ func (s *MarketService) Sell(ctx context.Context, req TradeRequest) (*Transactio
 	if err := normalizeTrade(&req); err != nil {
 		return nil, err
 	}
-	return s.withRetry(ctx, "SELL", func() (*Transaction, error) {
+	return withRetry(ctx, s, "SELL", func() (*Transaction, error) {
 		return s.sellOnce(ctx, req)
 	})
 }
 
-func (s *MarketService) withRetry(ctx context.Context, op string, fn func() (*Transaction, error)) (*Transaction, error) {
+func withRetry[T any](ctx context.Context, s *MarketService, op string, fn func() (*T, error)) (*T, error) {
 	var last error
 	for attempt := 1; attempt <= maxTradeAttempts; attempt++ {
-		txn, err := fn()
+		out, err := fn()
 		if err == nil {
-			return txn, nil
+			return out, nil
 		}
 		last = err
 		retry := isDeadlock(err) || isLockWaitTimeout(err) || errors.Is(err, ErrIdempotencyInProgress)
@@ -93,6 +94,16 @@ func (s *MarketService) buyOnce(ctx context.Context, req TradeRequest) (*Transac
 		return replay, nil
 	}
 
+	txn, err := s.recordBuy(session.txCtx, req)
+	if err != nil {
+		return nil, err
+	}
+	return s.finishTrade(ctx, session, req, txn)
+}
+
+// recordBuy writes the BUY, its lot, and the position. The caller holds the
+// position lock and commits.
+func (s *MarketService) recordBuy(txCtx context.Context, req TradeRequest) (*Transaction, error) {
 	tradeDate := resolveTradeDate(req.ClientTradeDate)
 	cost := req.Quantity.Mul(req.Price)
 	if err := money.EnsureAmount(cost); err != nil {
@@ -108,7 +119,7 @@ func (s *MarketService) buyOnce(ctx context.Context, req TradeRequest) (*Transac
 		Price:        req.Price,
 		TradeDate:    tradeDate,
 	}
-	if _, err = s.repository.InsertTransaction(session.txCtx, txn); err != nil {
+	if _, err := s.repository.InsertTransaction(txCtx, txn); err != nil {
 		return nil, err
 	}
 	lot := &BuyLot{
@@ -121,10 +132,10 @@ func (s *MarketService) buyOnce(ctx context.Context, req TradeRequest) (*Transac
 		Price:         req.Price,
 		TradeDate:     tradeDate,
 	}
-	if _, err = s.repository.InsertBuyLot(session.txCtx, lot); err != nil {
+	if _, err := s.repository.InsertBuyLot(txCtx, lot); err != nil {
 		return nil, err
 	}
-	if err = s.repository.ApplyPositionDelta(session.txCtx, &Position{
+	if err := s.repository.ApplyPositionDelta(txCtx, &Position{
 		UserID:       req.UserID,
 		SpiceGradeID: req.SpiceGradeID,
 		TotalQty:     req.Quantity,
@@ -133,7 +144,7 @@ func (s *MarketService) buyOnce(ctx context.Context, req TradeRequest) (*Transac
 	}); err != nil {
 		return nil, err
 	}
-	return s.finishTrade(ctx, session, req, txn)
+	return txn, nil
 }
 
 func (s *MarketService) sellOnce(ctx context.Context, req TradeRequest) (*Transaction, error) {
@@ -152,13 +163,31 @@ func (s *MarketService) sellOnce(ctx context.Context, req TradeRequest) (*Transa
 	if err != nil {
 		return nil, err
 	}
-	available, _ := sumOpenLots(lots)
-	if available.LessThan(req.Quantity) {
-		return nil, ErrInsufficientInventory
+	if listed := sumReserved(lots); listed.IsPositive() {
+		held, _ := sumOpenLots(lots)
+		if held.Sub(listed).LessThan(req.Quantity) {
+			return nil, fmt.Errorf("%w (%s kg is listed on the marketplace)", ErrInsufficientInventory, listed.String())
+		}
 	}
-	allocs, totalCost, totalPnL, err := AllocateFIFO(lots, req.Quantity, req.Price)
+	allocs, _, _, err := AllocateFIFO(lots, req.Quantity, req.Price)
 	if err != nil {
 		return nil, err
+	}
+	txn, err := s.recordSell(session.txCtx, req, allocs, s.repository.DeductBuyLotQty)
+	if err != nil {
+		return nil, err
+	}
+	return s.finishTrade(ctx, session, req, txn)
+}
+
+// recordSell writes the SELL, its allocations, and the position. deduct takes
+// the quantity out of a lot: free stock for a normal sell, reserved stock for a
+// marketplace sale. The caller holds the position lock and commits.
+func (s *MarketService) recordSell(txCtx context.Context, req TradeRequest, allocs []FIFOAllocation, deduct func(context.Context, string, decimal.Decimal) error) (*Transaction, error) {
+	totalCost, totalPnL := decimal.Zero, decimal.Zero
+	for _, alloc := range allocs {
+		totalCost = totalCost.Add(alloc.Cost)
+		totalPnL = totalPnL.Add(alloc.RealizedPnL)
 	}
 	if err := money.EnsureAmount(totalCost); err != nil {
 		return nil, invalidf("%s", err.Error())
@@ -177,14 +206,14 @@ func (s *MarketService) sellOnce(ctx context.Context, req TradeRequest) (*Transa
 		Price:        req.Price,
 		TradeDate:    tradeDate,
 	}
-	if _, err = s.repository.InsertTransaction(session.txCtx, txn); err != nil {
+	if _, err := s.repository.InsertTransaction(txCtx, txn); err != nil {
 		return nil, err
 	}
 	for _, alloc := range allocs {
-		if err = s.repository.DeductBuyLotQty(session.txCtx, alloc.BuyLotID, alloc.Quantity); err != nil {
+		if err := deduct(txCtx, alloc.BuyLotID, alloc.Quantity); err != nil {
 			return nil, err
 		}
-		if err = s.repository.InsertSellAllocation(session.txCtx, &SellAllocation{
+		if err := s.repository.InsertSellAllocation(txCtx, &SellAllocation{
 			ID:                ksuid.New().String(),
 			SellTransactionID: txn.ID,
 			BuyLotID:          alloc.BuyLotID,
@@ -196,7 +225,7 @@ func (s *MarketService) sellOnce(ctx context.Context, req TradeRequest) (*Transa
 			return nil, err
 		}
 	}
-	if err = s.repository.ApplyPositionDelta(session.txCtx, &Position{
+	if err := s.repository.ApplyPositionDelta(txCtx, &Position{
 		UserID:       req.UserID,
 		SpiceGradeID: req.SpiceGradeID,
 		TotalQty:     req.Quantity.Neg(),
@@ -205,7 +234,7 @@ func (s *MarketService) sellOnce(ctx context.Context, req TradeRequest) (*Transa
 	}); err != nil {
 		return nil, err
 	}
-	return s.finishTrade(ctx, session, req, txn)
+	return txn, nil
 }
 
 // beginTrade opens the transaction, validates the account and grade, claims the

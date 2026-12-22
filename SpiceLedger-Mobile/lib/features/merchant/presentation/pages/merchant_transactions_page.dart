@@ -8,16 +8,35 @@ import '../bloc/transactions/merchant_transactions_event.dart';
 import '../bloc/transactions/merchant_transactions_state.dart';
 import '../widgets/merchant_market_widgets.dart';
 import '../widgets/merchant_transaction_filter_sheet.dart';
+import '../widgets/refresh_on_tab_selected.dart';
 
 class MerchantTransactionsPage extends StatelessWidget {
   const MerchantTransactionsPage({super.key});
+
+  /// Keeps the filter the merchant has set.
+  static void _reload(MerchantTransactionsBloc bloc) {
+    final filter = bloc.state.whenOrNull(
+      loaded: (_, _, _, filter, _, _) => filter,
+    );
+    bloc.add(
+      filter == null
+          ? const MerchantTransactionsEvent.fetch()
+          : MerchantTransactionsEvent.applyFilter(filter),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<MerchantTransactionsBloc>()
         ..add(const MerchantTransactionsEvent.fetch()),
-      child: const _MerchantTransactionsView(),
+      child: Builder(
+        builder: (context) => RefreshOnTabSelected(
+          index: 3,
+          onSelected: () => _reload(context.read<MerchantTransactionsBloc>()),
+          child: const _MerchantTransactionsView(),
+        ),
+      ),
     );
   }
 }

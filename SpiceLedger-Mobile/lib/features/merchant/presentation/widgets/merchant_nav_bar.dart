@@ -14,6 +14,8 @@ class MerchantNavBar extends StatelessWidget {
       case 1:
         return 'Inventory';
       case 2:
+        return 'Marketplace';
+      case 3:
         return 'Transactions';
       default:
         return 'Dashboard';
@@ -40,9 +42,14 @@ class MerchantNavBar extends StatelessWidget {
           currentIndex == 1,
         ),
         _buildNavItem(
+          Icons.storefront_outlined,
+          'Marketplace',
+          currentIndex == 2,
+        ),
+        _buildNavItem(
           Icons.receipt_long_outlined,
           'Transactions',
-          currentIndex == 2,
+          currentIndex == 3,
         ),
       ],
     );

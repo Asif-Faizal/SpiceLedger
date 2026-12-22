@@ -28,6 +28,8 @@ type Service interface {
 	// ReconcileInventory reports positions that do not match open lots.
 	// It does not repair them.
 	ReconcileInventory(ctx context.Context) ([]Discrepancy, error)
+
+	MarketplaceService
 }
 
 type MarketService struct {

@@ -2261,6 +2261,898 @@ func (x *ReconcileInventoryResponse) GetDiscrepancies() []*InventoryDiscrepancy 
 	return nil
 }
 
+type SellableLot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BuyLotId      string                 `protobuf:"bytes,1,opt,name=buy_lot_id,json=buyLotId,proto3" json:"buy_lot_id,omitempty"`
+	PurchaseDate  string                 `protobuf:"bytes,2,opt,name=purchase_date,json=purchaseDate,proto3" json:"purchase_date,omitempty"` // YYYY-MM-DD
+	PurchasePrice string                 `protobuf:"bytes,3,opt,name=purchase_price,json=purchasePrice,proto3" json:"purchase_price,omitempty"`
+	RemainingQty  string                 `protobuf:"bytes,4,opt,name=remaining_qty,json=remainingQty,proto3" json:"remaining_qty,omitempty"`
+	ReservedQty   string                 `protobuf:"bytes,5,opt,name=reserved_qty,json=reservedQty,proto3" json:"reserved_qty,omitempty"`    // already in an open listing
+	AvailableQty  string                 `protobuf:"bytes,6,opt,name=available_qty,json=availableQty,proto3" json:"available_qty,omitempty"` // remaining - reserved
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SellableLot) Reset() {
+	*x = SellableLot{}
+	mi := &file_market_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SellableLot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SellableLot) ProtoMessage() {}
+
+func (x *SellableLot) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SellableLot.ProtoReflect.Descriptor instead.
+func (*SellableLot) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SellableLot) GetBuyLotId() string {
+	if x != nil {
+		return x.BuyLotId
+	}
+	return ""
+}
+
+func (x *SellableLot) GetPurchaseDate() string {
+	if x != nil {
+		return x.PurchaseDate
+	}
+	return ""
+}
+
+func (x *SellableLot) GetPurchasePrice() string {
+	if x != nil {
+		return x.PurchasePrice
+	}
+	return ""
+}
+
+func (x *SellableLot) GetRemainingQty() string {
+	if x != nil {
+		return x.RemainingQty
+	}
+	return ""
+}
+
+func (x *SellableLot) GetReservedQty() string {
+	if x != nil {
+		return x.ReservedQty
+	}
+	return ""
+}
+
+func (x *SellableLot) GetAvailableQty() string {
+	if x != nil {
+		return x.AvailableQty
+	}
+	return ""
+}
+
+type GetSellableLotsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpiceGradeId  string                 `protobuf:"bytes,1,opt,name=spice_grade_id,json=spiceGradeId,proto3" json:"spice_grade_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSellableLotsRequest) Reset() {
+	*x = GetSellableLotsRequest{}
+	mi := &file_market_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSellableLotsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSellableLotsRequest) ProtoMessage() {}
+
+func (x *GetSellableLotsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSellableLotsRequest.ProtoReflect.Descriptor instead.
+func (*GetSellableLotsRequest) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GetSellableLotsRequest) GetSpiceGradeId() string {
+	if x != nil {
+		return x.SpiceGradeId
+	}
+	return ""
+}
+
+type GetSellableLotsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Lots          []*SellableLot         `protobuf:"bytes,1,rep,name=lots,proto3" json:"lots,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSellableLotsResponse) Reset() {
+	*x = GetSellableLotsResponse{}
+	mi := &file_market_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSellableLotsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSellableLotsResponse) ProtoMessage() {}
+
+func (x *GetSellableLotsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSellableLotsResponse.ProtoReflect.Descriptor instead.
+func (*GetSellableLotsResponse) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GetSellableLotsResponse) GetLots() []*SellableLot {
+	if x != nil {
+		return x.Lots
+	}
+	return nil
+}
+
+type ListingLotInput struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BuyLotId      string                 `protobuf:"bytes,1,opt,name=buy_lot_id,json=buyLotId,proto3" json:"buy_lot_id,omitempty"`
+	Quantity      string                 `protobuf:"bytes,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListingLotInput) Reset() {
+	*x = ListingLotInput{}
+	mi := &file_market_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListingLotInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListingLotInput) ProtoMessage() {}
+
+func (x *ListingLotInput) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListingLotInput.ProtoReflect.Descriptor instead.
+func (*ListingLotInput) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ListingLotInput) GetBuyLotId() string {
+	if x != nil {
+		return x.BuyLotId
+	}
+	return ""
+}
+
+func (x *ListingLotInput) GetQuantity() string {
+	if x != nil {
+		return x.Quantity
+	}
+	return ""
+}
+
+type CreateListingRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SpiceGradeId   string                 `protobuf:"bytes,1,opt,name=spice_grade_id,json=spiceGradeId,proto3" json:"spice_grade_id,omitempty"`
+	Lots           []*ListingLotInput     `protobuf:"bytes,2,rep,name=lots,proto3" json:"lots,omitempty"`
+	MinPrice       string                 `protobuf:"bytes,3,opt,name=min_price,json=minPrice,proto3" json:"min_price,omitempty"`                   // optional
+	ExpiresAt      string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`                // optional RFC 3339
+	IdempotencyKey string                 `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"` // optional; a retry returns the first listing
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreateListingRequest) Reset() {
+	*x = CreateListingRequest{}
+	mi := &file_market_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateListingRequest) ProtoMessage() {}
+
+func (x *CreateListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateListingRequest.ProtoReflect.Descriptor instead.
+func (*CreateListingRequest) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *CreateListingRequest) GetSpiceGradeId() string {
+	if x != nil {
+		return x.SpiceGradeId
+	}
+	return ""
+}
+
+func (x *CreateListingRequest) GetLots() []*ListingLotInput {
+	if x != nil {
+		return x.Lots
+	}
+	return nil
+}
+
+func (x *CreateListingRequest) GetMinPrice() string {
+	if x != nil {
+		return x.MinPrice
+	}
+	return ""
+}
+
+func (x *CreateListingRequest) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *CreateListingRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type ListingLot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseDate  string                 `protobuf:"bytes,1,opt,name=purchase_date,json=purchaseDate,proto3" json:"purchase_date,omitempty"` // YYYY-MM-DD
+	Quantity      string                 `protobuf:"bytes,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListingLot) Reset() {
+	*x = ListingLot{}
+	mi := &file_market_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListingLot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListingLot) ProtoMessage() {}
+
+func (x *ListingLot) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListingLot.ProtoReflect.Descriptor instead.
+func (*ListingLot) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ListingLot) GetPurchaseDate() string {
+	if x != nil {
+		return x.PurchaseDate
+	}
+	return ""
+}
+
+func (x *ListingLot) GetQuantity() string {
+	if x != nil {
+		return x.Quantity
+	}
+	return ""
+}
+
+type Bid struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Price         string                 `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IsMine        bool                   `protobuf:"varint,4,opt,name=is_mine,json=isMine,proto3" json:"is_mine,omitempty"`
+	BidderName    string                 `protobuf:"bytes,5,opt,name=bidder_name,json=bidderName,proto3" json:"bidder_name,omitempty"` // only filled for the seller
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Bid) Reset() {
+	*x = Bid{}
+	mi := &file_market_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Bid) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Bid) ProtoMessage() {}
+
+func (x *Bid) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Bid.ProtoReflect.Descriptor instead.
+func (*Bid) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *Bid) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Bid) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+func (x *Bid) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *Bid) GetIsMine() bool {
+	if x != nil {
+		return x.IsMine
+	}
+	return false
+}
+
+func (x *Bid) GetBidderName() string {
+	if x != nil {
+		return x.BidderName
+	}
+	return ""
+}
+
+type Listing struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	SpiceGradeId    string                 `protobuf:"bytes,2,opt,name=spice_grade_id,json=spiceGradeId,proto3" json:"spice_grade_id,omitempty"`
+	ProductId       string                 `protobuf:"bytes,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName     string                 `protobuf:"bytes,4,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	GradeName       string                 `protobuf:"bytes,5,opt,name=grade_name,json=gradeName,proto3" json:"grade_name,omitempty"`
+	SellerName      string                 `protobuf:"bytes,6,opt,name=seller_name,json=sellerName,proto3" json:"seller_name,omitempty"`
+	SellerCity      string                 `protobuf:"bytes,7,opt,name=seller_city,json=sellerCity,proto3" json:"seller_city,omitempty"`
+	Quantity        string                 `protobuf:"bytes,8,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	MinPrice        string                 `protobuf:"bytes,9,opt,name=min_price,json=minPrice,proto3" json:"min_price,omitempty"`
+	Status          string                 `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"` // open | sold | cancelled | expired
+	Ended           bool                   `protobuf:"varint,11,opt,name=ended,proto3" json:"ended,omitempty"`  // expires_at has passed
+	ExpiresAt       string                 `protobuf:"bytes,12,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	CreatedAt       string                 `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ClosedAt        string                 `protobuf:"bytes,14,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
+	BidCount        uint32                 `protobuf:"varint,15,opt,name=bid_count,json=bidCount,proto3" json:"bid_count,omitempty"`
+	HighestBid      string                 `protobuf:"bytes,16,opt,name=highest_bid,json=highestBid,proto3" json:"highest_bid,omitempty"`
+	IsMine          bool                   `protobuf:"varint,17,opt,name=is_mine,json=isMine,proto3" json:"is_mine,omitempty"`
+	IsHighestBidder bool                   `protobuf:"varint,18,opt,name=is_highest_bidder,json=isHighestBidder,proto3" json:"is_highest_bidder,omitempty"`
+	MyBestBid       string                 `protobuf:"bytes,19,opt,name=my_best_bid,json=myBestBid,proto3" json:"my_best_bid,omitempty"`
+	BuyerName       string                 `protobuf:"bytes,20,opt,name=buyer_name,json=buyerName,proto3" json:"buyer_name,omitempty"` // highest bidder; only filled for the seller
+	Lots            []*ListingLot          `protobuf:"bytes,21,rep,name=lots,proto3" json:"lots,omitempty"`
+	Bids            []*Bid                 `protobuf:"bytes,22,rep,name=bids,proto3" json:"bids,omitempty"` // highest first; only on a single listing
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Listing) Reset() {
+	*x = Listing{}
+	mi := &file_market_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Listing) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Listing) ProtoMessage() {}
+
+func (x *Listing) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Listing.ProtoReflect.Descriptor instead.
+func (*Listing) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *Listing) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Listing) GetSpiceGradeId() string {
+	if x != nil {
+		return x.SpiceGradeId
+	}
+	return ""
+}
+
+func (x *Listing) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *Listing) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *Listing) GetGradeName() string {
+	if x != nil {
+		return x.GradeName
+	}
+	return ""
+}
+
+func (x *Listing) GetSellerName() string {
+	if x != nil {
+		return x.SellerName
+	}
+	return ""
+}
+
+func (x *Listing) GetSellerCity() string {
+	if x != nil {
+		return x.SellerCity
+	}
+	return ""
+}
+
+func (x *Listing) GetQuantity() string {
+	if x != nil {
+		return x.Quantity
+	}
+	return ""
+}
+
+func (x *Listing) GetMinPrice() string {
+	if x != nil {
+		return x.MinPrice
+	}
+	return ""
+}
+
+func (x *Listing) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Listing) GetEnded() bool {
+	if x != nil {
+		return x.Ended
+	}
+	return false
+}
+
+func (x *Listing) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *Listing) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *Listing) GetClosedAt() string {
+	if x != nil {
+		return x.ClosedAt
+	}
+	return ""
+}
+
+func (x *Listing) GetBidCount() uint32 {
+	if x != nil {
+		return x.BidCount
+	}
+	return 0
+}
+
+func (x *Listing) GetHighestBid() string {
+	if x != nil {
+		return x.HighestBid
+	}
+	return ""
+}
+
+func (x *Listing) GetIsMine() bool {
+	if x != nil {
+		return x.IsMine
+	}
+	return false
+}
+
+func (x *Listing) GetIsHighestBidder() bool {
+	if x != nil {
+		return x.IsHighestBidder
+	}
+	return false
+}
+
+func (x *Listing) GetMyBestBid() string {
+	if x != nil {
+		return x.MyBestBid
+	}
+	return ""
+}
+
+func (x *Listing) GetBuyerName() string {
+	if x != nil {
+		return x.BuyerName
+	}
+	return ""
+}
+
+func (x *Listing) GetLots() []*ListingLot {
+	if x != nil {
+		return x.Lots
+	}
+	return nil
+}
+
+func (x *Listing) GetBids() []*Bid {
+	if x != nil {
+		return x.Bids
+	}
+	return nil
+}
+
+type ListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Listing       *Listing               `protobuf:"bytes,1,opt,name=listing,proto3" json:"listing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListingResponse) Reset() {
+	*x = ListingResponse{}
+	mi := &file_market_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListingResponse) ProtoMessage() {}
+
+func (x *ListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListingResponse.ProtoReflect.Descriptor instead.
+func (*ListingResponse) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *ListingResponse) GetListing() *Listing {
+	if x != nil {
+		return x.Listing
+	}
+	return nil
+}
+
+type PlaceBidRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	Price         string                 `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaceBidRequest) Reset() {
+	*x = PlaceBidRequest{}
+	mi := &file_market_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaceBidRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaceBidRequest) ProtoMessage() {}
+
+func (x *PlaceBidRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaceBidRequest.ProtoReflect.Descriptor instead.
+func (*PlaceBidRequest) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *PlaceBidRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+func (x *PlaceBidRequest) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+type ListingIdRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListingIdRequest) Reset() {
+	*x = ListingIdRequest{}
+	mi := &file_market_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListingIdRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListingIdRequest) ProtoMessage() {}
+
+func (x *ListingIdRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListingIdRequest.ProtoReflect.Descriptor instead.
+func (*ListingIdRequest) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ListingIdRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type ListListingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Scope         string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`                          // OPEN | MINE | BIDS (default OPEN)
+	ProductId     string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // optional
+	Skip          uint32                 `protobuf:"varint,3,opt,name=skip,proto3" json:"skip,omitempty"`
+	Take          uint32                 `protobuf:"varint,4,opt,name=take,proto3" json:"take,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListListingsRequest) Reset() {
+	*x = ListListingsRequest{}
+	mi := &file_market_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListListingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListListingsRequest) ProtoMessage() {}
+
+func (x *ListListingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListListingsRequest.ProtoReflect.Descriptor instead.
+func (*ListListingsRequest) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ListListingsRequest) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *ListListingsRequest) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ListListingsRequest) GetSkip() uint32 {
+	if x != nil {
+		return x.Skip
+	}
+	return 0
+}
+
+func (x *ListListingsRequest) GetTake() uint32 {
+	if x != nil {
+		return x.Take
+	}
+	return 0
+}
+
+type ListListingsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Listings      []*Listing             `protobuf:"bytes,1,rep,name=listings,proto3" json:"listings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListListingsResponse) Reset() {
+	*x = ListListingsResponse{}
+	mi := &file_market_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListListingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListListingsResponse) ProtoMessage() {}
+
+func (x *ListListingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_market_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListListingsResponse.ProtoReflect.Descriptor instead.
+func (*ListListingsResponse) Descriptor() ([]byte, []int) {
+	return file_market_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListListingsResponse) GetListings() []*Listing {
+	if x != nil {
+		return x.Listings
+	}
+	return nil
+}
+
 type GetMarketMetricsResponse_TopProduct struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	ProductName string                 `protobuf:"bytes,1,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
@@ -2274,7 +3166,7 @@ type GetMarketMetricsResponse_TopProduct struct {
 
 func (x *GetMarketMetricsResponse_TopProduct) Reset() {
 	*x = GetMarketMetricsResponse_TopProduct{}
-	mi := &file_market_proto_msgTypes[33]
+	mi := &file_market_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2286,7 +3178,7 @@ func (x *GetMarketMetricsResponse_TopProduct) String() string {
 func (*GetMarketMetricsResponse_TopProduct) ProtoMessage() {}
 
 func (x *GetMarketMetricsResponse_TopProduct) ProtoReflect() protoreflect.Message {
-	mi := &file_market_proto_msgTypes[33]
+	mi := &file_market_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2520,7 +3412,92 @@ const file_market_proto_rawDesc = "" +
 	"\x06detail\x18\b \x01(\tR\x06detail\"\x1b\n" +
 	"\x19ReconcileInventoryRequest\"\\\n" +
 	"\x1aReconcileInventoryResponse\x12>\n" +
-	"\rdiscrepancies\x18\x01 \x03(\v2\x18.pb.InventoryDiscrepancyR\rdiscrepancies2\xca\a\n" +
+	"\rdiscrepancies\x18\x01 \x03(\v2\x18.pb.InventoryDiscrepancyR\rdiscrepancies\"\xe4\x01\n" +
+	"\vSellableLot\x12\x1c\n" +
+	"\n" +
+	"buy_lot_id\x18\x01 \x01(\tR\bbuyLotId\x12#\n" +
+	"\rpurchase_date\x18\x02 \x01(\tR\fpurchaseDate\x12%\n" +
+	"\x0epurchase_price\x18\x03 \x01(\tR\rpurchasePrice\x12#\n" +
+	"\rremaining_qty\x18\x04 \x01(\tR\fremainingQty\x12!\n" +
+	"\freserved_qty\x18\x05 \x01(\tR\vreservedQty\x12#\n" +
+	"\ravailable_qty\x18\x06 \x01(\tR\favailableQty\">\n" +
+	"\x16GetSellableLotsRequest\x12$\n" +
+	"\x0espice_grade_id\x18\x01 \x01(\tR\fspiceGradeId\">\n" +
+	"\x17GetSellableLotsResponse\x12#\n" +
+	"\x04lots\x18\x01 \x03(\v2\x0f.pb.SellableLotR\x04lots\"K\n" +
+	"\x0fListingLotInput\x12\x1c\n" +
+	"\n" +
+	"buy_lot_id\x18\x01 \x01(\tR\bbuyLotId\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\tR\bquantity\"\xca\x01\n" +
+	"\x14CreateListingRequest\x12$\n" +
+	"\x0espice_grade_id\x18\x01 \x01(\tR\fspiceGradeId\x12'\n" +
+	"\x04lots\x18\x02 \x03(\v2\x13.pb.ListingLotInputR\x04lots\x12\x1b\n" +
+	"\tmin_price\x18\x03 \x01(\tR\bminPrice\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12'\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\"M\n" +
+	"\n" +
+	"ListingLot\x12#\n" +
+	"\rpurchase_date\x18\x01 \x01(\tR\fpurchaseDate\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\tR\bquantity\"\x84\x01\n" +
+	"\x03Bid\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\tR\x05price\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\tR\tcreatedAt\x12\x17\n" +
+	"\ais_mine\x18\x04 \x01(\bR\x06isMine\x12\x1f\n" +
+	"\vbidder_name\x18\x05 \x01(\tR\n" +
+	"bidderName\"\xa7\x05\n" +
+	"\aListing\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
+	"\x0espice_grade_id\x18\x02 \x01(\tR\fspiceGradeId\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x03 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x04 \x01(\tR\vproductName\x12\x1d\n" +
+	"\n" +
+	"grade_name\x18\x05 \x01(\tR\tgradeName\x12\x1f\n" +
+	"\vseller_name\x18\x06 \x01(\tR\n" +
+	"sellerName\x12\x1f\n" +
+	"\vseller_city\x18\a \x01(\tR\n" +
+	"sellerCity\x12\x1a\n" +
+	"\bquantity\x18\b \x01(\tR\bquantity\x12\x1b\n" +
+	"\tmin_price\x18\t \x01(\tR\bminPrice\x12\x16\n" +
+	"\x06status\x18\n" +
+	" \x01(\tR\x06status\x12\x14\n" +
+	"\x05ended\x18\v \x01(\bR\x05ended\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\f \x01(\tR\texpiresAt\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\r \x01(\tR\tcreatedAt\x12\x1b\n" +
+	"\tclosed_at\x18\x0e \x01(\tR\bclosedAt\x12\x1b\n" +
+	"\tbid_count\x18\x0f \x01(\rR\bbidCount\x12\x1f\n" +
+	"\vhighest_bid\x18\x10 \x01(\tR\n" +
+	"highestBid\x12\x17\n" +
+	"\ais_mine\x18\x11 \x01(\bR\x06isMine\x12*\n" +
+	"\x11is_highest_bidder\x18\x12 \x01(\bR\x0fisHighestBidder\x12\x1e\n" +
+	"\vmy_best_bid\x18\x13 \x01(\tR\tmyBestBid\x12\x1d\n" +
+	"\n" +
+	"buyer_name\x18\x14 \x01(\tR\tbuyerName\x12\"\n" +
+	"\x04lots\x18\x15 \x03(\v2\x0e.pb.ListingLotR\x04lots\x12\x1b\n" +
+	"\x04bids\x18\x16 \x03(\v2\a.pb.BidR\x04bids\"8\n" +
+	"\x0fListingResponse\x12%\n" +
+	"\alisting\x18\x01 \x01(\v2\v.pb.ListingR\alisting\"F\n" +
+	"\x0fPlaceBidRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\tR\x05price\"1\n" +
+	"\x10ListingIdRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\"r\n" +
+	"\x13ListListingsRequest\x12\x14\n" +
+	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\tR\tproductId\x12\x12\n" +
+	"\x04skip\x18\x03 \x01(\rR\x04skip\x12\x12\n" +
+	"\x04take\x18\x04 \x01(\rR\x04take\"?\n" +
+	"\x14ListListingsResponse\x12'\n" +
+	"\blistings\x18\x01 \x03(\v2\v.pb.ListingR\blistings2\xff\n" +
+	"\n" +
 	"\rMarketService\x12&\n" +
 	"\x03Buy\x12\x0e.pb.BuyRequest\x1a\x0f.pb.BuyResponse\x12)\n" +
 	"\x04Sell\x12\x0f.pb.SellRequest\x1a\x10.pb.SellResponse\x12M\n" +
@@ -2534,7 +3511,15 @@ const file_market_proto_rawDesc = "" +
 	"\x10GetTradeActivity\x12\x1b.pb.GetTradeActivityRequest\x1a\x1c.pb.GetTradeActivityResponse\x12D\n" +
 	"\rGetTradeStats\x12\x18.pb.GetTradeStatsRequest\x1a\x19.pb.GetTradeStatsResponse\x12P\n" +
 	"\x11GetPriceSnapshots\x12\x1c.pb.GetPriceSnapshotsRequest\x1a\x1d.pb.GetPriceSnapshotsResponse\x12S\n" +
-	"\x12ReconcileInventory\x12\x1d.pb.ReconcileInventoryRequest\x1a\x1e.pb.ReconcileInventoryResponseB\x06Z\x04./pbb\x06proto3"
+	"\x12ReconcileInventory\x12\x1d.pb.ReconcileInventoryRequest\x1a\x1e.pb.ReconcileInventoryResponse\x12J\n" +
+	"\x0fGetSellableLots\x12\x1a.pb.GetSellableLotsRequest\x1a\x1b.pb.GetSellableLotsResponse\x12>\n" +
+	"\rCreateListing\x12\x18.pb.CreateListingRequest\x1a\x13.pb.ListingResponse\x124\n" +
+	"\bPlaceBid\x12\x13.pb.PlaceBidRequest\x1a\x13.pb.ListingResponse\x129\n" +
+	"\fCloseListing\x12\x14.pb.ListingIdRequest\x1a\x13.pb.ListingResponse\x12:\n" +
+	"\rCancelListing\x12\x14.pb.ListingIdRequest\x1a\x13.pb.ListingResponse\x127\n" +
+	"\n" +
+	"GetListing\x12\x14.pb.ListingIdRequest\x1a\x13.pb.ListingResponse\x12A\n" +
+	"\fListListings\x12\x17.pb.ListListingsRequest\x1a\x18.pb.ListListingsResponseB\x06Z\x04./pbb\x06proto3"
 
 var (
 	file_market_proto_rawDescOnce sync.Once
@@ -2548,7 +3533,7 @@ func file_market_proto_rawDescGZIP() []byte {
 	return file_market_proto_rawDescData
 }
 
-var file_market_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_market_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
 var file_market_proto_goTypes = []any{
 	(*Transaction)(nil),                         // 0: pb.Transaction
 	(*PositionView)(nil),                        // 1: pb.PositionView
@@ -2583,7 +3568,20 @@ var file_market_proto_goTypes = []any{
 	(*InventoryDiscrepancy)(nil),                // 30: pb.InventoryDiscrepancy
 	(*ReconcileInventoryRequest)(nil),           // 31: pb.ReconcileInventoryRequest
 	(*ReconcileInventoryResponse)(nil),          // 32: pb.ReconcileInventoryResponse
-	(*GetMarketMetricsResponse_TopProduct)(nil), // 33: pb.GetMarketMetricsResponse.TopProduct
+	(*SellableLot)(nil),                         // 33: pb.SellableLot
+	(*GetSellableLotsRequest)(nil),              // 34: pb.GetSellableLotsRequest
+	(*GetSellableLotsResponse)(nil),             // 35: pb.GetSellableLotsResponse
+	(*ListingLotInput)(nil),                     // 36: pb.ListingLotInput
+	(*CreateListingRequest)(nil),                // 37: pb.CreateListingRequest
+	(*ListingLot)(nil),                          // 38: pb.ListingLot
+	(*Bid)(nil),                                 // 39: pb.Bid
+	(*Listing)(nil),                             // 40: pb.Listing
+	(*ListingResponse)(nil),                     // 41: pb.ListingResponse
+	(*PlaceBidRequest)(nil),                     // 42: pb.PlaceBidRequest
+	(*ListingIdRequest)(nil),                    // 43: pb.ListingIdRequest
+	(*ListListingsRequest)(nil),                 // 44: pb.ListListingsRequest
+	(*ListListingsResponse)(nil),                // 45: pb.ListListingsResponse
+	(*GetMarketMetricsResponse_TopProduct)(nil), // 46: pb.GetMarketMetricsResponse.TopProduct
 }
 var file_market_proto_depIdxs = []int32{
 	0,  // 0: pb.BuyResponse.transaction:type_name -> pb.Transaction
@@ -2592,43 +3590,63 @@ var file_market_proto_depIdxs = []int32{
 	1,  // 3: pb.GetPositionsResponse.positions:type_name -> pb.PositionView
 	0,  // 4: pb.ListGradeTransactionsResponse.transactions:type_name -> pb.Transaction
 	0,  // 5: pb.ListTransactionsResponse.transactions:type_name -> pb.Transaction
-	33, // 6: pb.GetMarketMetricsResponse.top_products:type_name -> pb.GetMarketMetricsResponse.TopProduct
+	46, // 6: pb.GetMarketMetricsResponse.top_products:type_name -> pb.GetMarketMetricsResponse.TopProduct
 	16, // 7: pb.GetHoldingsResponse.holdings:type_name -> pb.EnrichedHolding
 	19, // 8: pb.GetRealizedPnLHistoryResponse.rows:type_name -> pb.RealizedPnLRow
 	22, // 9: pb.GetTradeActivityResponse.rows:type_name -> pb.TradeActivityRow
 	27, // 10: pb.GetPriceSnapshotsResponse.snapshots:type_name -> pb.PriceSnapshot
 	30, // 11: pb.ReconcileInventoryResponse.discrepancies:type_name -> pb.InventoryDiscrepancy
-	2,  // 12: pb.MarketService.Buy:input_type -> pb.BuyRequest
-	4,  // 13: pb.MarketService.Sell:input_type -> pb.SellRequest
-	6,  // 14: pb.MarketService.GetGradePosition:input_type -> pb.GetGradePositionRequest
-	8,  // 15: pb.MarketService.GetPositions:input_type -> pb.GetPositionsRequest
-	10, // 16: pb.MarketService.ListGradeTransactions:input_type -> pb.ListGradeTransactionsRequest
-	12, // 17: pb.MarketService.ListTransactions:input_type -> pb.ListTransactionsRequest
-	14, // 18: pb.MarketService.GetMarketMetrics:input_type -> pb.GetMarketMetricsRequest
-	17, // 19: pb.MarketService.GetHoldings:input_type -> pb.GetHoldingsRequest
-	20, // 20: pb.MarketService.GetRealizedPnLHistory:input_type -> pb.GetRealizedPnLHistoryRequest
-	23, // 21: pb.MarketService.GetTradeActivity:input_type -> pb.GetTradeActivityRequest
-	25, // 22: pb.MarketService.GetTradeStats:input_type -> pb.GetTradeStatsRequest
-	28, // 23: pb.MarketService.GetPriceSnapshots:input_type -> pb.GetPriceSnapshotsRequest
-	31, // 24: pb.MarketService.ReconcileInventory:input_type -> pb.ReconcileInventoryRequest
-	3,  // 25: pb.MarketService.Buy:output_type -> pb.BuyResponse
-	5,  // 26: pb.MarketService.Sell:output_type -> pb.SellResponse
-	7,  // 27: pb.MarketService.GetGradePosition:output_type -> pb.GetGradePositionResponse
-	9,  // 28: pb.MarketService.GetPositions:output_type -> pb.GetPositionsResponse
-	11, // 29: pb.MarketService.ListGradeTransactions:output_type -> pb.ListGradeTransactionsResponse
-	13, // 30: pb.MarketService.ListTransactions:output_type -> pb.ListTransactionsResponse
-	15, // 31: pb.MarketService.GetMarketMetrics:output_type -> pb.GetMarketMetricsResponse
-	18, // 32: pb.MarketService.GetHoldings:output_type -> pb.GetHoldingsResponse
-	21, // 33: pb.MarketService.GetRealizedPnLHistory:output_type -> pb.GetRealizedPnLHistoryResponse
-	24, // 34: pb.MarketService.GetTradeActivity:output_type -> pb.GetTradeActivityResponse
-	26, // 35: pb.MarketService.GetTradeStats:output_type -> pb.GetTradeStatsResponse
-	29, // 36: pb.MarketService.GetPriceSnapshots:output_type -> pb.GetPriceSnapshotsResponse
-	32, // 37: pb.MarketService.ReconcileInventory:output_type -> pb.ReconcileInventoryResponse
-	25, // [25:38] is the sub-list for method output_type
-	12, // [12:25] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	33, // 12: pb.GetSellableLotsResponse.lots:type_name -> pb.SellableLot
+	36, // 13: pb.CreateListingRequest.lots:type_name -> pb.ListingLotInput
+	38, // 14: pb.Listing.lots:type_name -> pb.ListingLot
+	39, // 15: pb.Listing.bids:type_name -> pb.Bid
+	40, // 16: pb.ListingResponse.listing:type_name -> pb.Listing
+	40, // 17: pb.ListListingsResponse.listings:type_name -> pb.Listing
+	2,  // 18: pb.MarketService.Buy:input_type -> pb.BuyRequest
+	4,  // 19: pb.MarketService.Sell:input_type -> pb.SellRequest
+	6,  // 20: pb.MarketService.GetGradePosition:input_type -> pb.GetGradePositionRequest
+	8,  // 21: pb.MarketService.GetPositions:input_type -> pb.GetPositionsRequest
+	10, // 22: pb.MarketService.ListGradeTransactions:input_type -> pb.ListGradeTransactionsRequest
+	12, // 23: pb.MarketService.ListTransactions:input_type -> pb.ListTransactionsRequest
+	14, // 24: pb.MarketService.GetMarketMetrics:input_type -> pb.GetMarketMetricsRequest
+	17, // 25: pb.MarketService.GetHoldings:input_type -> pb.GetHoldingsRequest
+	20, // 26: pb.MarketService.GetRealizedPnLHistory:input_type -> pb.GetRealizedPnLHistoryRequest
+	23, // 27: pb.MarketService.GetTradeActivity:input_type -> pb.GetTradeActivityRequest
+	25, // 28: pb.MarketService.GetTradeStats:input_type -> pb.GetTradeStatsRequest
+	28, // 29: pb.MarketService.GetPriceSnapshots:input_type -> pb.GetPriceSnapshotsRequest
+	31, // 30: pb.MarketService.ReconcileInventory:input_type -> pb.ReconcileInventoryRequest
+	34, // 31: pb.MarketService.GetSellableLots:input_type -> pb.GetSellableLotsRequest
+	37, // 32: pb.MarketService.CreateListing:input_type -> pb.CreateListingRequest
+	42, // 33: pb.MarketService.PlaceBid:input_type -> pb.PlaceBidRequest
+	43, // 34: pb.MarketService.CloseListing:input_type -> pb.ListingIdRequest
+	43, // 35: pb.MarketService.CancelListing:input_type -> pb.ListingIdRequest
+	43, // 36: pb.MarketService.GetListing:input_type -> pb.ListingIdRequest
+	44, // 37: pb.MarketService.ListListings:input_type -> pb.ListListingsRequest
+	3,  // 38: pb.MarketService.Buy:output_type -> pb.BuyResponse
+	5,  // 39: pb.MarketService.Sell:output_type -> pb.SellResponse
+	7,  // 40: pb.MarketService.GetGradePosition:output_type -> pb.GetGradePositionResponse
+	9,  // 41: pb.MarketService.GetPositions:output_type -> pb.GetPositionsResponse
+	11, // 42: pb.MarketService.ListGradeTransactions:output_type -> pb.ListGradeTransactionsResponse
+	13, // 43: pb.MarketService.ListTransactions:output_type -> pb.ListTransactionsResponse
+	15, // 44: pb.MarketService.GetMarketMetrics:output_type -> pb.GetMarketMetricsResponse
+	18, // 45: pb.MarketService.GetHoldings:output_type -> pb.GetHoldingsResponse
+	21, // 46: pb.MarketService.GetRealizedPnLHistory:output_type -> pb.GetRealizedPnLHistoryResponse
+	24, // 47: pb.MarketService.GetTradeActivity:output_type -> pb.GetTradeActivityResponse
+	26, // 48: pb.MarketService.GetTradeStats:output_type -> pb.GetTradeStatsResponse
+	29, // 49: pb.MarketService.GetPriceSnapshots:output_type -> pb.GetPriceSnapshotsResponse
+	32, // 50: pb.MarketService.ReconcileInventory:output_type -> pb.ReconcileInventoryResponse
+	35, // 51: pb.MarketService.GetSellableLots:output_type -> pb.GetSellableLotsResponse
+	41, // 52: pb.MarketService.CreateListing:output_type -> pb.ListingResponse
+	41, // 53: pb.MarketService.PlaceBid:output_type -> pb.ListingResponse
+	41, // 54: pb.MarketService.CloseListing:output_type -> pb.ListingResponse
+	41, // 55: pb.MarketService.CancelListing:output_type -> pb.ListingResponse
+	41, // 56: pb.MarketService.GetListing:output_type -> pb.ListingResponse
+	45, // 57: pb.MarketService.ListListings:output_type -> pb.ListListingsResponse
+	38, // [38:58] is the sub-list for method output_type
+	18, // [18:38] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_market_proto_init() }
@@ -2642,7 +3660,7 @@ func file_market_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_market_proto_rawDesc), len(file_market_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   34,
+			NumMessages:   47,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

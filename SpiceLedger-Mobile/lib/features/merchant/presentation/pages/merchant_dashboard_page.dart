@@ -7,6 +7,7 @@ import '../bloc/merchant_dashboard/merchant_dashboard_bloc.dart';
 import '../bloc/merchant_dashboard/merchant_dashboard_event.dart';
 import '../bloc/merchant_dashboard/merchant_dashboard_state.dart';
 import '../widgets/merchant_market_widgets.dart';
+import '../widgets/refresh_on_tab_selected.dart';
 import 'merchant_trends_page.dart';
 
 class MerchantDashboardPage extends StatelessWidget {
@@ -17,7 +18,15 @@ class MerchantDashboardPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<MerchantDashboardBloc>()
         ..add(const MerchantDashboardEvent.fetchDashboard()),
-      child: const _MerchantDashboardView(),
+      child: Builder(
+        builder: (context) => RefreshOnTabSelected(
+          index: 0,
+          onSelected: () => context.read<MerchantDashboardBloc>().add(
+            const MerchantDashboardEvent.fetchDashboard(),
+          ),
+          child: const _MerchantDashboardView(),
+        ),
+      ),
     );
   }
 }

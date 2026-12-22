@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
+import '../../../marketplace/presentation/pages/marketplace_page.dart';
 import '../cubit/merchant_navigation_cubit.dart';
 import '../widgets/merchant_nav_bar.dart';
 import 'merchant_dashboard_page.dart';
@@ -35,6 +36,7 @@ class MerchantBucketView extends StatelessWidget {
               children: const [
                 MerchantDashboardPage(),
                 MerchantInventoryPage(),
+                MarketplacePage(),
                 MerchantTransactionsPage(),
               ],
             ),

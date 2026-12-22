@@ -107,13 +107,18 @@ Displays from `AdminDashboardBloc`:
 
 ## Merchant (`features/merchant/`)
 
-Shell: **`MerchantBucketView`** — bottom nav with 3 tabs.
+Shell: **`MerchantBucketView`** — bottom nav with 4 tabs. A tab reloads when it is opened.
 
 | Tab | Screen | Status | API |
 |-----|--------|--------|-----|
 | Dashboard | `MerchantDashboardPage` | Placeholder | — |
 | Inventory | `MerchantInventoryPage` | Placeholder | — |
+| Marketplace | `MarketplacePage` | Wired | See [Marketplace](#marketplace-featuresmarketplace) |
 | Transactions | `MerchantTransactionsPage` | Placeholder | — |
+
+### Recording a purchase (wired)
+
+`RecordPurchasePage`, opened with **Add purchase** on the Inventory tab. Takes a grade, date (today or earlier), quantity and price per kg, and calls the GraphQL `buy` mutation. Resending the same purchase after a lost response does not record it twice.
 
 ### Merchant profile & details (wired)
 
@@ -133,7 +138,19 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | Dashboard | `getPositions`, `getGradePosition` |
 | Inventory | `getPositions`, position P&L fields |
 | Transactions | `listTransactions`, `listGradeTransactions` |
-| Buy / Sell actions | `buy`, `sell` mutations |
+| Sell action | `sell` mutation |
+
+---
+
+## Marketplace (`features/marketplace/`)
+
+| Screen | What it does | API |
+|--------|--------------|-----|
+| `MarketplacePage` | Browse, My listings, My bids | `marketplaceListings` |
+| `CreateListingPage` | Pick a held grade, one or more purchases with quantities, an optional minimum bid and end time | `sellableLots`, `createListing` |
+| `ListingDetailPage` | Stock per purchase date, bids, bid form; the seller closes or withdraws. Reloads every 10 seconds | `marketplaceListing`, `placeBid`, `closeListing`, `cancelListing` |
+
+Stock can only be listed if the merchant holds it. A merchant without stock gets a button to record a purchase.
 
 ---
 
@@ -157,8 +174,10 @@ When implemented, these screens should use GraphQL (Bearer merchant JWT):
 | Manage products / grades / prices | ✓ | — |
 | Merchant address details | — | ✓ |
 | View positions | — | Planned |
-| Buy / sell spices | — | Planned |
+| Record a purchase | — | ✓ |
+| Record a sale outside the marketplace | — | Planned |
 | Transaction history | — | Planned |
+| Marketplace: list, bid, close | — | ✓ |
 
 ---
 
@@ -184,6 +203,7 @@ lib/features/
     ├── merchant_bucket_view.dart  ← merchant home
     ├── merchant_dashboard_page.dart
     ├── merchant_inventory_page.dart
+    ├── record_purchase_page.dart
     ├── merchant_transactions_page.dart
     ├── merchant_profile_page.dart
     └── merchant_details_page.dart

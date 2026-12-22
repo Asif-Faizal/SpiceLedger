@@ -14,7 +14,7 @@ type FIFOAllocation struct {
 
 // AllocateFIFO walks lots from oldest to newest and consumes sellQty.
 // The caller must pass lots already ordered by trade_date, then id.
-// Lots are not mutated. A shortfall returns ErrInsufficientInventory and no partial result.
+// Quantity reserved by a marketplace listing is skipped. Lots are not mutated. A shortfall returns ErrInsufficientInventory and no partial result.
 func AllocateFIFO(lots []*BuyLot, sellQty, sellPrice decimal.Decimal) ([]FIFOAllocation, decimal.Decimal, decimal.Decimal, error) {
 	remaining := sellQty
 	totalCost := decimal.Zero
@@ -25,31 +25,35 @@ func AllocateFIFO(lots []*BuyLot, sellQty, sellPrice decimal.Decimal) ([]FIFOAll
 		if remaining.IsZero() {
 			break
 		}
-		if lot.RemainingQty.Sign() <= 0 {
+		consume := lot.AvailableQty()
+		if consume.Sign() <= 0 {
 			continue
 		}
-		consume := lot.RemainingQty
 		if consume.GreaterThan(remaining) {
 			consume = remaining
 		}
-		// Quantity and both prices are scale 4, so these products are exact at scale 8.
-		cost := consume.Mul(lot.Price)
-		pnl := sellPrice.Sub(lot.Price).Mul(consume)
-		allocs = append(allocs, FIFOAllocation{
-			BuyLotID:    lot.ID,
-			Quantity:    consume,
-			BuyPrice:    lot.Price,
-			Cost:        cost,
-			RealizedPnL: pnl,
-		})
-		totalCost = totalCost.Add(cost)
-		totalPnL = totalPnL.Add(pnl)
+		alloc := allocateLot(lot, consume, sellPrice)
+		allocs = append(allocs, alloc)
+		totalCost = totalCost.Add(alloc.Cost)
+		totalPnL = totalPnL.Add(alloc.RealizedPnL)
 		remaining = remaining.Sub(consume)
 	}
 	if remaining.Sign() > 0 {
 		return nil, decimal.Zero, decimal.Zero, ErrInsufficientInventory
 	}
 	return allocs, totalCost, totalPnL, nil
+}
+
+// allocateLot sells quantity out of one lot. Quantity and both prices are
+// scale 4, so these products are exact at scale 8.
+func allocateLot(lot *BuyLot, quantity, sellPrice decimal.Decimal) FIFOAllocation {
+	return FIFOAllocation{
+		BuyLotID:    lot.ID,
+		Quantity:    quantity,
+		BuyPrice:    lot.Price,
+		Cost:        quantity.Mul(lot.Price),
+		RealizedPnL: sellPrice.Sub(lot.Price).Mul(quantity),
+	}
 }
 
 func sumOpenLots(lots []*BuyLot) (qty, cost decimal.Decimal) {
@@ -60,6 +64,14 @@ func sumOpenLots(lots []*BuyLot) (qty, cost decimal.Decimal) {
 		cost = cost.Add(lot.RemainingQty.Mul(lot.Price))
 	}
 	return qty, cost
+}
+
+func sumReserved(lots []*BuyLot) decimal.Decimal {
+	sum := decimal.Zero
+	for _, lot := range lots {
+		sum = sum.Add(lot.ReservedQty)
+	}
+	return sum
 }
 
 // inventoryConsistent reports whether the aggregate row matches the open lots.

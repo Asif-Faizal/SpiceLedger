@@ -45,7 +45,9 @@ func main() {
 
 	switch cmd {
 	case "up":
-		if err := goose.Up(db, *dir); err != nil {
+		// Branches can merge out of order: the marketplace is version 11 and
+		// Pulse is version 10. A later merge must still get applied.
+		if err := goose.Up(db, *dir, goose.WithAllowMissing()); err != nil {
 			log.Fatalf("migrate up: %v", err)
 		}
 		log.Println("migrations applied successfully")

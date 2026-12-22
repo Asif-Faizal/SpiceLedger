@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/components/snackbars.dart';
 import '../../domain/entities/inventory_entity.dart';
 import '../../domain/utils/merchant_market_utils.dart';
 import '../bloc/inventory/merchant_inventory_bloc.dart';
 import '../bloc/inventory/merchant_inventory_event.dart';
 import '../bloc/inventory/merchant_inventory_state.dart';
 import '../widgets/merchant_market_widgets.dart';
+import '../widgets/refresh_on_tab_selected.dart';
+import 'record_purchase_page.dart';
 
 class MerchantInventoryPage extends StatelessWidget {
   const MerchantInventoryPage({super.key});
@@ -17,7 +20,15 @@ class MerchantInventoryPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<MerchantInventoryBloc>()
         ..add(const MerchantInventoryEvent.fetch()),
-      child: const _MerchantInventoryView(),
+      child: Builder(
+        builder: (context) => RefreshOnTabSelected(
+          index: 1,
+          onSelected: () => context.read<MerchantInventoryBloc>().add(
+            const MerchantInventoryEvent.fetch(),
+          ),
+          child: const _MerchantInventoryView(),
+        ),
+      ),
     );
   }
 }
@@ -25,8 +36,33 @@ class MerchantInventoryPage extends StatelessWidget {
 class _MerchantInventoryView extends StatelessWidget {
   const _MerchantInventoryView();
 
+  Future<void> _addPurchase(BuildContext context) async {
+    final bloc = context.read<MerchantInventoryBloc>();
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const RecordPurchasePage()),
+    );
+    if (added != true || !context.mounted) return;
+    showSuccessSnackbar(context, 'Purchase added to your stock');
+    bloc.add(const MerchantInventoryEvent.fetch());
+  }
+
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-purchase',
+        onPressed: () => _addPurchase(context),
+        backgroundColor: AppColors.blueAccent,
+        foregroundColor: AppColors.white,
+        icon: const Icon(Icons.add, color: AppColors.white),
+        label: const Text('Add purchase'),
+      ),
+      body: _content(),
+    );
+  }
+
+  Widget _content() {
     return BlocBuilder<MerchantInventoryBloc, MerchantInventoryState>(
       builder: (context, state) {
         return state.when(
@@ -48,7 +84,8 @@ class _MerchantInventoryView extends StatelessWidget {
                     ],
                   )
                 : ListView(
-                    padding: const EdgeInsets.all(16),
+                    // Room for the button below the last card.
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       _InventorySummary(items: items),

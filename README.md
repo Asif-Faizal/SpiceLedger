@@ -52,6 +52,7 @@ erDiagram
 - `transactions` — immutable BUY or SELL. Quantity and price never change after insert.
 - `buy_lots` — one lot per BUY. `remaining_qty` falls as later sells consume it.
 - `sell_allocations` — one row per lot a SELL touches. Stores that slice's realized P&L.
+- `market_listings`, `market_listing_lots`, `market_bids` — merchant marketplace. Listed kilograms are held in `buy_lots.reserved_qty` until the listing closes. A deal books a SELL and a BUY in one transaction.
 - `positions` — one aggregate per merchant and grade: quantity, cost, realized P&L.
 - `idempotency_keys` — one row per merchant and client retry key, so a lost response cannot book the trade twice.
 
@@ -100,7 +101,7 @@ flowchart TB
 - An admin may pass a user id and can list every account.
 - Control and market each run their own gRPC server. Both use the same MySQL.
 - REST is login, refresh, logout, and merchant profile.
-- GraphQL is catalog, buy, sell, positions, and the merchant dashboard.
+- GraphQL is catalog, buy, sell, positions, the merchant dashboard, and the marketplace.
 
 | Path | Process | Upstream |
 |---|---|---|

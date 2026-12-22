@@ -279,6 +279,25 @@ The market module is exposed via a gRPC service defined in `market.proto`.
 
 ---
 
+## Marketplace
+
+A merchant lists purchase lots of one grade. Other merchants bid per kg, and the whole listing goes to the highest bidder.
+
+| Table | Purpose |
+|---|---|
+| `market_listings` | Seller, grade, total quantity, optional minimum price and expiry, status, sale result |
+| `market_listing_lots` | Which buy lots are listed, and how much of each |
+| `market_bids` | Every bid |
+
+- **Reserved stock:** listing adds to `buy_lots.reserved_qty`. Reserved kilograms still count in the position, but a normal SELL skips them and they cannot be listed twice.
+- **Bids:** strictly higher than the highest bid and at least the minimum price. No bids on your own listing. A bid cannot be taken back.
+- **Closing:** by the seller, or by the expiry sweeper, which runs every 15 seconds in the market service. Several instances may run it at once.
+- **Deal:** one transaction books a SELL for the seller and a BUY for the winner at the winning price. The SELL takes exactly the listed lots, not FIFO order. The winner's lot is dated the day of the deal.
+- **No bids at expiry:** status becomes `expired` and the stock is free again.
+- **Withdrawing:** possible while the listing is open. Once it has ended with a bid, the bid has won.
+
+---
+
 ## Oversell Prevention
 
 | Layer | Mechanism |

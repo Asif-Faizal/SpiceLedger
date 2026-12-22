@@ -20,7 +20,7 @@ Flutter client for SpiceLedger — admin catalog management and merchant trading
 | Role | Entry after login | Status |
 |------|-------------------|--------|
 | **Admin** | Dashboard, Products, Ads tabs | Dashboard + products wired to API |
-| **Merchant** | Dashboard, Inventory, Transactions tabs | Auth + merchant details wired; trading screens are placeholders |
+| **Merchant** | Dashboard, Inventory, Marketplace, Transactions tabs | Auth + merchant details wired; trading screens are placeholders |
 
 ## Quick start
 

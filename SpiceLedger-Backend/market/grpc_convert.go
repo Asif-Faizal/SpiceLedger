@@ -47,7 +47,11 @@ func toStatus(err error) error {
 		return status.Error(codes.FailedPrecondition, err.Error())
 	case errors.Is(err, ErrIdempotencyInProgress), errors.Is(err, ErrDatabaseLockTimeout):
 		return status.Error(codes.Aborted, err.Error())
-	case errors.Is(err, ErrUserNotFound), errors.Is(err, ErrGradeNotFound):
+	case errors.Is(err, ErrListingClosed), errors.Is(err, ErrListingEnded), errors.Is(err, ErrOwnListing), errors.Is(err, ErrNoBids), errors.Is(err, ErrLotUnavailable), errors.Is(err, ErrInsufficientLotQty):
+		return status.Error(codes.FailedPrecondition, err.Error())
+	case errors.Is(err, ErrNotListingOwner), errors.Is(err, ErrMerchantOnly):
+		return status.Error(codes.PermissionDenied, err.Error())
+	case errors.Is(err, ErrUserNotFound), errors.Is(err, ErrGradeNotFound), errors.Is(err, ErrListingNotFound):
 		return status.Error(codes.NotFound, err.Error())
 	default:
 		if st, ok := status.FromError(err); ok && st.Code() != codes.Unknown {

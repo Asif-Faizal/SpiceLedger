@@ -49,6 +49,22 @@ import '../../features/auth/presentation/bloc/profile/profile_bloc.dart'
 import '../../features/auth/presentation/bloc/register/register_bloc.dart'
     as _i210;
 import '../../features/auth/presentation/cubit/check_email_cubit.dart' as _i699;
+import '../../features/marketplace/data/datasources/marketplace_remote_data_source.dart'
+    as _i757;
+import '../../features/marketplace/data/repositories/marketplace_repository_impl.dart'
+    as _i92;
+import '../../features/marketplace/domain/entities/listing_entity.dart'
+    as _i640;
+import '../../features/marketplace/domain/repositories/marketplace_repository.dart'
+    as _i633;
+import '../../features/marketplace/domain/usecases/marketplace_usecases.dart'
+    as _i217;
+import '../../features/marketplace/presentation/cubit/create_listing_cubit.dart'
+    as _i923;
+import '../../features/marketplace/presentation/cubit/listing_detail_cubit.dart'
+    as _i150;
+import '../../features/marketplace/presentation/cubit/listings_cubit.dart'
+    as _i90;
 import '../../features/merchant/data/datasources/merchant_remote_data_source.dart'
     as _i542;
 import '../../features/merchant/data/repositories/merchant_repository_impl.dart'
@@ -75,6 +91,8 @@ import '../../features/merchant/presentation/bloc/transactions/merchant_transact
     as _i472;
 import '../../features/merchant/presentation/cubit/merchant_navigation_cubit.dart'
     as _i461;
+import '../../features/merchant/presentation/cubit/record_purchase_cubit.dart'
+    as _i559;
 import '../../features/onboarding/presentation/bloc/onboarding_cubit.dart'
     as _i153;
 import '../../features/onboarding/presentation/bloc/splash_cubit.dart' as _i128;
@@ -118,6 +136,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.dio(gh<_i34.TokenInterceptor>()),
     );
+    gh.lazySingleton<_i757.MarketplaceRemoteDataSource>(
+      () => _i757.MarketplaceRemoteDataSourceImpl(gh<_i128.GraphQLClient>()),
+    );
     gh.factory<_i153.OnboardingCubit>(
       () => _i153.OnboardingCubit(gh<_i738.Box<dynamic>>()),
     );
@@ -141,11 +162,37 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i517.AdminProductRemoteDataSource>(),
       ),
     );
+    gh.lazySingleton<_i633.MarketplaceRepository>(
+      () => _i92.MarketplaceRepositoryImpl(
+        gh<_i757.MarketplaceRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i787.AuthRepository>(
       () => _i153.AuthRepositoryImpl(
         gh<_i107.AuthRemoteDataSource>(),
         gh<_i619.EncryptedStorage>(),
       ),
+    );
+    gh.factory<_i217.GetListingsUseCase>(
+      () => _i217.GetListingsUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.GetListingUseCase>(
+      () => _i217.GetListingUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.GetSellableLotsUseCase>(
+      () => _i217.GetSellableLotsUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.CreateListingUseCase>(
+      () => _i217.CreateListingUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.PlaceBidUseCase>(
+      () => _i217.PlaceBidUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.CloseListingUseCase>(
+      () => _i217.CloseListingUseCase(gh<_i633.MarketplaceRepository>()),
+    );
+    gh.factory<_i217.CancelListingUseCase>(
+      () => _i217.CancelListingUseCase(gh<_i633.MarketplaceRepository>()),
     );
     gh.lazySingleton<_i879.CheckEmailUseCase>(
       () => _i879.CheckEmailUseCase(gh<_i787.AuthRepository>()),
@@ -183,11 +230,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i817.GetProductsRestUseCase>(
       () => _i817.GetProductsRestUseCase(gh<_i583.AdminProductRepository>()),
     );
+    gh.factoryParam<_i90.ListingsCubit, _i640.ListingScope, dynamic>(
+      (scope, _) => _i90.ListingsCubit(gh<_i217.GetListingsUseCase>(), scope),
+    );
     gh.factory<_i228.ProfileBloc>(
       () => _i228.ProfileBloc(
         gh<_i568.GetProfileUseCase>(),
         gh<_i48.LogoutUseCase>(),
         gh<_i941.RegisterUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i150.ListingDetailCubit, String, dynamic>(
+      (listingId, _) => _i150.ListingDetailCubit(
+        gh<_i217.GetListingUseCase>(),
+        gh<_i217.PlaceBidUseCase>(),
+        gh<_i217.CloseListingUseCase>(),
+        gh<_i217.CancelListingUseCase>(),
+        listingId,
       ),
     );
     gh.factory<_i208.LoginBloc>(
@@ -224,6 +283,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i214.GetMerchantPositionsUseCase>(
       () => _i214.GetMerchantPositionsUseCase(gh<_i90.MerchantRepository>()),
     );
+    gh.factory<_i214.RecordPurchaseUseCase>(
+      () => _i214.RecordPurchaseUseCase(gh<_i90.MerchantRepository>()),
+    );
     gh.factory<_i214.GetMerchantGradePositionUseCase>(
       () =>
           _i214.GetMerchantGradePositionUseCase(gh<_i90.MerchantRepository>()),
@@ -239,6 +301,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i210.RegisterBloc>(
       () => _i210.RegisterBloc(gh<_i941.RegisterUseCase>()),
+    );
+    gh.factory<_i559.RecordPurchaseCubit>(
+      () => _i559.RecordPurchaseCubit(
+        gh<_i214.GetMerchantProductsUseCase>(),
+        gh<_i214.RecordPurchaseUseCase>(),
+      ),
     );
     gh.factory<_i909.MerchantPositionsBloc>(
       () =>
@@ -269,6 +337,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i101.AdminDashboardBloc>(
       () => _i101.AdminDashboardBloc(gh<_i817.GetAdminDashboardUseCase>()),
+    );
+    gh.factory<_i923.CreateListingCubit>(
+      () => _i923.CreateListingCubit(
+        gh<_i214.GetMerchantProductsUseCase>(),
+        gh<_i214.GetMerchantPositionsUseCase>(),
+        gh<_i217.GetSellableLotsUseCase>(),
+        gh<_i217.CreateListingUseCase>(),
+      ),
     );
     gh.factory<_i353.MerchantDashboardBloc>(
       () => _i353.MerchantDashboardBloc(

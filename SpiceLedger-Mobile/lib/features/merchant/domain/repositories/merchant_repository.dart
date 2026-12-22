@@ -4,6 +4,7 @@ import '../entities/catalog_entity.dart';
 import '../entities/merchant_dashboard_entity.dart';
 import '../entities/merchant_entity.dart';
 import '../entities/merchant_position_entity.dart';
+import '../entities/new_purchase_entity.dart';
 
 abstract class MerchantRepository {
   Future<Either<Failure, MerchantEntity?>> getMerchantDetails();
@@ -20,6 +21,7 @@ abstract class MerchantRepository {
     String? search,
   });
   Future<Either<Failure, List<MerchantPositionEntity>>> getPositions();
+  Future<Either<Failure, Unit>> recordPurchase(NewPurchaseEntity purchase);
   Future<Either<Failure, MerchantPositionEntity>> getGradePosition(
     String spiceGradeId,
   );

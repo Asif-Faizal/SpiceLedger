@@ -65,6 +65,9 @@ type Query {
   merchantDashboard(days: Int): MerchantDashboard!
   merchantPnlTrend(days: Int): MerchantPnlTrend!
   merchantActivityTrend(days: Int): MerchantActivityTrend!
+  sellableLots(spiceGradeId: ID!): [SellableLot!]!
+  marketplaceListings(scope: ListingScope = OPEN, productId: ID, skip: Int, take: Int): [Listing!]!
+  marketplaceListing(id: ID!): Listing!
 }
 
 type AdminDashboard {
@@ -205,12 +208,99 @@ type PriceMover {
   direction: String!
 }
 
+"""An open purchase lot of the signed-in merchant, used to pick stock to list."""
+type SellableLot {
+  buyLotId: ID!
+  purchaseDate: String!
+  purchasePrice: Decimal!
+  remainingQty: Decimal!
+  reservedQty: Decimal!
+  availableQty: Decimal!
+}
+
+"""The part of a listing that was bought on one date."""
+type ListingLot {
+  purchaseDate: String!
+  quantity: Decimal!
+}
+
+type Bid {
+  id: ID!
+  price: Decimal!
+  createdAt: String!
+  isMine: Boolean!
+  """Only the seller receives this."""
+  bidderName: String
+}
+
+"""
+One grade offered as a whole to a single winner. Prices are per kg. Times are
+RFC 3339 in UTC. The seller's purchase price is never included.
+"""
+type Listing {
+  id: ID!
+  spiceGradeId: ID!
+  productId: ID!
+  productName: String!
+  gradeName: String!
+  sellerName: String!
+  sellerCity: String!
+  quantity: Decimal!
+  minPrice: Decimal
+  """open, sold, cancelled or expired"""
+  status: String!
+  """True once expiresAt has passed, even before the sale is booked."""
+  ended: Boolean!
+  expiresAt: String
+  createdAt: String!
+  closedAt: String
+  bidCount: Int!
+  highestBid: Decimal
+  isMine: Boolean!
+  isHighestBidder: Boolean!
+  myBestBid: Decimal
+  """The highest bidder. Only the seller receives this."""
+  buyerName: String
+  lots: [ListingLot!]!
+  """Highest first. Filled by marketplaceListing and the mutations, empty in marketplaceListings."""
+  bids: [Bid!]!
+}
+
+enum ListingScope {
+  """Open listings from other merchants"""
+  OPEN
+  """Listings the merchant created"""
+  MINE
+  """Listings the merchant has bid on"""
+  BIDS
+}
+
+input ListingLotInput {
+  buyLotId: ID!
+  quantity: Decimal!
+}
+
+input CreateListingInput {
+  spiceGradeId: ID!
+  lots: [ListingLotInput!]!
+  minPrice: Decimal
+  """RFC 3339 with a time zone. Leave out to keep the listing open until it is closed by hand."""
+  expiresAt: String
+  idempotencyKey: String
+}
+
 type Mutation {
   createProduct(input: CreateProductInput!): Product!
   createGrade(input: CreateGradeInput!): Grade!
   createDailyPrice(input: CreateDailyPriceInput!): DailyPrice!
   buy(spiceGradeId: ID!, quantity: Decimal!, price: Decimal!, tradeDate: String, idempotencyKey: String): Transaction!
   sell(spiceGradeId: ID!, quantity: Decimal!, price: Decimal!, tradeDate: String, idempotencyKey: String): Transaction!
+  createListing(input: CreateListingInput!): Listing!
+  placeBid(listingId: ID!, price: Decimal!): Listing!
+  """Sells the listing to the highest bidder and books the trade for both merchants."""
+  closeListing(listingId: ID!): Listing!
+  """Withdraws an open listing and frees its stock."""
+  cancelListing(listingId: ID!): Listing!
 }
 
 input CreateProductInput {

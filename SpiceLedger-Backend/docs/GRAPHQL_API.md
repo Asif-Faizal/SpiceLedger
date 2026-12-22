@@ -374,6 +374,43 @@ FIFO sell allocates against oldest `buy_lots`, creates `sell_allocations`, updat
 
 ---
 
+### Marketplace
+
+Merchants only. The merchant always comes from the JWT. Prices are per kg, a listing is sold as a whole, and times are RFC 3339 in UTC.
+
+| Operation | Purpose |
+|-----------|---------|
+| `sellableLots(spiceGradeId)` | The merchant's open purchases of a grade, with the quantity still free to list |
+| `marketplaceListings(scope, productId, skip, take)` | `OPEN` (other merchants' open listings), `MINE`, or `BIDS`. `bids` is empty here |
+| `marketplaceListing(id)` | One listing with its bids |
+| `createListing(input)` | Lists one or more purchase lots of one grade and reserves that stock |
+| `placeBid(listingId, price)` | Must beat the highest bid and reach `minPrice` |
+| `closeListing(listingId)` | Seller sells to the highest bidder now |
+| `cancelListing(listingId)` | Seller withdraws and frees the stock |
+
+```graphql
+mutation {
+  createListing(input: {
+    spiceGradeId: "grd_pepper_a_00000000000001"
+    lots: [
+      { buyLotId: "<lot bought 16 Dec>", quantity: "9" }
+      { buyLotId: "<lot bought 17 Dec>", quantity: "6" }
+    ]
+    minPrice: "205"
+    expiresAt: "2026-12-25T18:00:00+05:30"
+    idempotencyKey: "<uuid>"
+  }) {
+    id
+    quantity
+    lots { purchaseDate quantity }
+  }
+}
+```
+
+`bidderName` and `buyerName` are only sent to the seller. The seller's purchase price is never sent to other merchants. See [market.md](../market/market.md#marketplace) for the rules.
+
+---
+
 ## gRPC method map (quick reference)
 
 | GraphQL field | gRPC service | RPC |
@@ -389,6 +426,8 @@ FIFO sell allocates against oldest `buy_lots`, creates `sell_allocations`, updat
 | `createDailyPrice` | Control | `CreateOrUpdateDailyPrice` |
 | `buy` | Market | `Buy` |
 | `sell` | Market | `Sell` |
+| `sellableLots`, `marketplaceListings`, `marketplaceListing` | Market | `GetSellableLots`, `GetListing`, `ListListings` |
+| `createListing`, `placeBid`, `closeListing`, `cancelListing` | Market | `CreateListing`, `PlaceBid`, `CloseListing`, `CancelListing` |
 
 ---
 
@@ -400,6 +439,7 @@ FIFO sell allocates against oldest `buy_lots`, creates `sell_allocations`, updat
 | `adminDashboard` | ✓ | ✗ |
 | `createProduct`, `createGrade`, `createDailyPrice` | ✓ | ✗ |
 | `getGradePosition`, `getPositions`, `list*`, `buy`, `sell` | ✗ | ✓ |
+| `sellableLots`, `marketplace*`, `createListing`, `placeBid`, `closeListing`, `cancelListing` | ✗ | ✓ |
 
 Admin/merchant checks happen in gRPC handlers via context flags set by `AuthInterceptor`.
 

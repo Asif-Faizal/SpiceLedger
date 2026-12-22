@@ -5,6 +5,15 @@ import '../config/env_config.dart';
 import '../storage/secure_storage.dart';
 import 'session_force_logout.dart';
 
+/// Marks a request the app sends on its own, such as a timed refresh. Losing
+/// the connection during one must not sign the user out.
+class BackgroundRequest extends ContextEntry {
+  const BackgroundRequest();
+
+  @override
+  List<Object?> get fieldsForEquality => const [];
+}
+
 class GraphQLErrorLink extends Link {
   final EncryptedStorage storage;
   static Future<bool>? _refreshFuture;
@@ -47,7 +56,7 @@ class GraphQLErrorLink extends Link {
               retrySubscription = forward(request).listen(
                 (r) => controller.add(r),
                 onError: (e) async {
-                  await _emitCleanError(controller, e);
+                  await _emitCleanError(request, controller, e);
                 },
                 onDone: () => controller.close(),
               );
@@ -62,7 +71,7 @@ class GraphQLErrorLink extends Link {
         }
 
         void onError(Object error) async {
-          await _emitCleanError(controller, error);
+          await _emitCleanError(request, controller, error);
         }
 
         originalSubscription = forward(request).listen(
@@ -85,13 +94,28 @@ class GraphQLErrorLink extends Link {
   }
 
   Future<void> _emitCleanError(
+    Request request,
     StreamController<Response> controller,
     Object error,
   ) async {
+    final gatewayMessage = _gatewayMessage(error);
+    if (gatewayMessage != null) {
+      controller.add(
+        Response(
+          errors: [GraphQLError(message: gatewayMessage)],
+          response: const {},
+        ),
+      );
+      await controller.close();
+      return;
+    }
+
     final errStr = error.toString().toLowerCase();
 
     if (_isConnectionFailure(errStr)) {
-      await SessionForceLogout.run(storage);
+      if (request.context.entry<BackgroundRequest>() == null) {
+        await SessionForceLogout.run(storage);
+      }
       controller.addError(Exception(_friendlyConnectionMessage));
       await controller.close();
       return;
@@ -114,6 +138,16 @@ class GraphQLErrorLink extends Link {
 
     controller.addError(Exception(_friendlyMessageFromError(error)));
     await controller.close();
+  }
+
+  /// The gateway answers a refused request with a 4xx or 5xx status and
+  /// `{"success": false, "message": ...}`. Returns that message, except for a
+  /// 401, which goes through the token refresh instead.
+  String? _gatewayMessage(Object error) {
+    if (error is! ServerException || error.statusCode == 401) return null;
+    final body = error.parsedResponse?.response;
+    final message = body?['message'];
+    return message is String && message.isNotEmpty ? message : null;
   }
 
   bool _isConnectionFailure(String errStr) {
